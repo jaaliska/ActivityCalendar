@@ -19,7 +19,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.jaaliska.activitycalendar"
+        applicationId = "dev.amberfox.activitycalendar"
         minSdk = 28
         targetSdk = 37
         versionCode = 1
