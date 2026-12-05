@@ -150,6 +150,7 @@
 
     <string name="settings_section_data">Data</string>
     <string name="settings_section_appearance">Appearance</string>
+    <string name="settings_section_about">About</string>
     <string name="settings_import_title">Import from Garmin CSV</string>
     <string name="settings_import_last">Last import: %1$s</string>
     <string name="settings_import_never">No imports yet</string>
@@ -183,6 +184,8 @@
     <string name="settings_color_scheme_blue">Blue</string>
     <string name="settings_color_scheme_orange">Orange</string>
     <string name="settings_color_scheme_green">Green</string>
+    <string name="settings_privacy_policy_title">Privacy policy</string>
+    <string name="settings_privacy_policy_subtitle">Opens in your browser</string>
 
     <string name="import_intro">Add your past workouts from a CSV file exported on Garmin Connect.</string>
     <string name="import_choose_file">Choose file</string>
