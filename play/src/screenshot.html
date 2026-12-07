@@ -1,0 +1,49 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; }
+  body {
+    background: #076491; color: #FFFFFF;
+    font-family: system-ui, -apple-system, Roboto, sans-serif;
+    display: flex; flex-direction: column; align-items: center;
+    box-sizing: border-box; padding-top: 110px;
+  }
+  h1 {
+    margin: 0 90px; text-align: center; text-wrap: balance;
+    font-size: 84px; line-height: 1.12; font-weight: 600; letter-spacing: -0.5px;
+  }
+  p {
+    margin: 28px 110px 0; text-align: center; text-wrap: balance;
+    font-size: 42px; line-height: 1.3; opacity: 0.9;
+  }
+  p:empty { display: none; }
+  .screen {
+    margin-top: 90px; width: 780px; flex: none;
+    border-radius: 56px; overflow: hidden;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.35);
+  }
+  .screen img { display: block; width: 100%; }
+</style>
+</head>
+<body>
+<h1 id="caption"></h1>
+<p id="subline"></p>
+<div class="screen"><img id="shot" alt=""></div>
+<script>
+  const params = new URLSearchParams(location.search);
+  document.getElementById("caption").textContent = params.get("caption");
+  document.getElementById("subline").textContent = params.get("subline") || "";
+  const shot = document.getElementById("shot");
+  shot.onload = () => {
+    // Narrows the frame when a tall screen would run past the bottom edge.
+    const screen = shot.parentElement;
+    const room = 1920 - screen.getBoundingClientRect().top - 30;
+    const height = 780 * shot.naturalHeight / shot.naturalWidth;
+    if (height > room) screen.style.width = (780 * room / height) + "px";
+  };
+  shot.src = params.get("shot");
+</script>
+</body>
+</html>

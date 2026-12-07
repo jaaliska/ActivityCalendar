@@ -1,0 +1,17 @@
+<!doctype html>
+<html>
+<body>
+<script>
+  // Draws icon.svg onto a canvas and prints it as a base64 RGBA PNG for render.sh.
+  const image = new Image();
+  image.onload = () => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 512;
+    canvas.height = 512;
+    canvas.getContext("2d").drawImage(image, 0, 0, 512, 512);
+    document.body.textContent = canvas.toDataURL("image/png").split(",")[1];
+  };
+  image.src = "icon.svg";
+</script>
+</body>
+</html>
