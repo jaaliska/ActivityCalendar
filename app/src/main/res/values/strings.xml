@@ -221,7 +221,7 @@
     <string name="health_connect_permission_background">reading in the background \u2014 optional</string>
     <string name="health_connect_permission_background_note">Without background reading the app still works: it updates every time you open it.</string>
     <string name="health_connect_connect">Connect</string>
-    <string name="health_connect_permissions_in_settings">Android shows that dialog only once. Any permission left out is granted in Health Connect settings \u2014 the app needs all four.</string>
+    <string name="health_connect_permissions_in_settings">Android shows that dialog only once. Grant the missing permissions in Health Connect settings. Background reading is optional.</string>
     <string name="health_connect_open_settings">Open Health Connect settings</string>
 
     <string name="health_connect_unavailable_status">Not available on this phone</string>
