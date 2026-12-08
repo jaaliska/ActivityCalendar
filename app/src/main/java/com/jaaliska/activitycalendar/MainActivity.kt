@@ -9,11 +9,17 @@ import androidx.compose.runtime.getValue
 import com.jaaliska.activitycalendar.data.healthconnect.HealthConnectSyncWorker
 import com.jaaliska.activitycalendar.ui.navigation.AppNavHost
 import com.jaaliska.activitycalendar.ui.navigation.Destination
+import com.jaaliska.activitycalendar.ui.openPrivacyPolicy
 import com.jaaliska.activitycalendar.ui.theme.ActivityCalendarTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val rationaleRequested = intent?.action in RATIONALE_ACTIONS
+        if (rationaleRequested && savedInstanceState == null && openPrivacyPolicy()) {
+            finish()
+            return
+        }
         enableEdgeToEdge()
         val container = (application as ActivityCalendarApp).container
         // Opening the app is what asks for a catch-up sync; a rotation is not a new opening.
@@ -21,7 +27,8 @@ class MainActivity : ComponentActivity() {
             container.syncHealthConnectOnOpen()
             HealthConnectSyncWorker.schedule(this)
         }
-        val startDestination = if (intent?.action in RATIONALE_ACTIONS) {
+        // A rationale request lands here only when no browser could show the policy.
+        val startDestination = if (rationaleRequested) {
             Destination.HEALTH_CONNECT
         } else {
             Destination.CALENDAR
@@ -35,7 +42,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private companion object {
-        // Health Connect opens the app on these to have it explain why it reads the data.
+        // Health Connect opens the app on these to show its privacy policy.
         val RATIONALE_ACTIONS = setOf(
             "androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE",
             "android.intent.action.VIEW_PERMISSION_USAGE",

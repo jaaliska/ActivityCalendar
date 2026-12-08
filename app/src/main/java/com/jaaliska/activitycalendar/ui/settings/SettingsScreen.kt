@@ -38,6 +38,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.res.painterResource
@@ -52,6 +53,7 @@ import com.jaaliska.activitycalendar.domain.healthconnect.ConnectionStatus
 import com.jaaliska.activitycalendar.ui.components.DetailTopBar
 import com.jaaliska.activitycalendar.ui.components.OnResume
 import com.jaaliska.activitycalendar.ui.healthconnect.timeAgo
+import com.jaaliska.activitycalendar.ui.openPrivacyPolicy
 import com.jaaliska.activitycalendar.ui.theme.swatch
 import java.time.LocalDate
 
@@ -71,6 +73,7 @@ fun SettingsScreen(
 ) {
     OnResume(onScreenResumed)
 
+    val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
     var confirmingDemo by rememberSaveable { mutableStateOf(false) }
     var confirmingDemoRemoval by rememberSaveable { mutableStateOf(false) }
@@ -170,6 +173,15 @@ fun SettingsScreen(
                 trailing = {
                     SchemeCircles(selected = state.colorScheme, onSelect = onColorSchemeClick)
                 },
+            )
+
+            SectionHeader(stringResource(R.string.settings_section_about))
+
+            SettingsRow(
+                title = stringResource(R.string.settings_privacy_policy_title),
+                subtitle = stringResource(R.string.settings_privacy_policy_subtitle),
+                onClick = { context.openPrivacyPolicy() },
+                trailing = {},
             )
         }
     }

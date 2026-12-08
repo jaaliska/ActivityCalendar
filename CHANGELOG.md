@@ -4,6 +4,22 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [semantic versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] — unreleased
+
+The first build for Google Play.
+
+### Added
+
+- **Privacy policy.** Settings has an About section that opens it, and the privacy policy link
+  in the Health Connect permission screen opens the same page.
+
+### Changed
+
+- **New package name, `dev.amberfox.activitycalendar`.** The Google Play build installs next to
+  1.0.0 from GitHub rather than over it: move the history across with Export and Import.
+- **No cloud backup.** The workout history is excluded from Android's cloud backup. A new phone
+  gets it through Export and Import, or a direct phone-to-phone transfer.
+
 ## [1.0.0] — 2026-09-11
 
 The first release: a month calendar of Garmin workouts where the type of every session is

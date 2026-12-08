@@ -1,0 +1,26 @@
+See the workouts from your watch on a month calendar, straight from Health Connect. Every session gets an icon and a color for its sport, so a month of running, cycling, swimming and gym reads at a glance, and so does the week you're in. Page back to any month of any year: your whole workout history is there, not just the last few weeks.
+
+NOTHING TO ENTER
+You don't type anything in. The app shows what your watch has already recorded, and new workouts arrive from Health Connect by themselves. It doesn't record workouts and doesn't change them: to fix a workout, edit it in the app your watch syncs with, such as Garmin Connect, and the calendar follows.
+
+WHAT YOU SEE
+• A month calendar with an icon on every day you trained. Several workouts on one day stack up with a +N.
+• Tap a day to see its workouts: start time, duration and distance.
+• The last 7 days summed up by sport: how many sessions, how far, how long.
+• Swipe between months, or jump straight to any month and year. Today is one tap away.
+• 19 sports, from running, cycling and swimming to badminton, yoga and skiing, plus Other for everything else.
+• A dark theme that follows your phone, and four color schemes to choose from.
+
+WHERE THE WORKOUTS COME FROM
+• Health Connect. The app reads the workouts saved in Health Connect on your phone, in the background and whenever you open it. It is built and tested with Garmin Connect. Other watches and apps that save workouts to Health Connect should show up too, but they haven't been tested yet.
+• A CSV file from the Garmin Connect website. Health Connect only receives workouts from the day you connect it, so your older history comes from a one-time export. The app shows how to make one.
+• Demo data. No watch or export yet? Load sample workouts, look around, and remove them in one go.
+
+YOUR DATA STAYS ON YOUR PHONE
+Health Connect keeps your health data on your phone, and so does this app: no account, no ads, no analytics, and no internet access at all. It reads only workouts and their distance, nothing else from Health Connect. Export your history to a CSV file at any time and import it back on a new phone.
+
+GOOD TO KNOW
+• Garmin Connect sends workouts to Health Connect on Android 14 and newer. On older versions of Android, use the CSV import.
+• The CSV import reads files exported from an English-language Garmin Connect account with metric units.
+
+Garmin and Garmin Connect are trademarks of Garmin Ltd. This app is independent and is not affiliated with or endorsed by Garmin.
