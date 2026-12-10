@@ -186,6 +186,11 @@
     <string name="settings_color_scheme_green">Green</string>
     <string name="settings_privacy_policy_title">Privacy policy</string>
     <string name="settings_privacy_policy_subtitle">Opens in your browser</string>
+    <string name="settings_contact_title">Contact the developer</string>
+    <string name="settings_contact_subtitle">Opens your email app</string>
+    <string name="settings_contact_no_email_app">No email app found. Write to %1$s</string>
+    <string name="contact_subject">Activity Calendar feedback</string>
+    <string name="contact_details">App version: %1$s (%2$d)\nAndroid %3$s\nPhone: %4$s</string>
 
     <string name="import_intro">Add your past workouts from a CSV file exported on Garmin Connect.</string>
     <string name="import_choose_file">Choose file</string>
