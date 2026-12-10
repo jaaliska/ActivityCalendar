@@ -75,6 +75,15 @@ Kotlin, Jetpack Compose, Room, Health Connect. Минимальный SDK 28 —
   патч-версией (`1.1.x`) вне текущего milestone; `P1` — в ближайший релиз; остальное без метки.
 - ICE только у `enhancement` и `idea`, шкала 1–3, строкой в теле issue: `ICE: I3 C2 E2 = 12`.
   Impact и Confidence ставит Алиса, Ease предлагает чат, видевший код, с обоснованием.
+- Доска — GitHub Project «ActivityCalendar» (номер 2, владелец `jaaliska`; токену `gh` нужен
+  scope `project`). Новая issue сразу попадает на неё (`gh issue create --project ActivityCalendar`)
+  с заполненными полями:
+  - `Priority`: Urgent — баг `P0`; High — баг `P1` или ICE от 12; Medium — ICE 6–11;
+    Low — ICE до 5. У `documentation` и `tech-debt` — по согласованию с Алисой.
+    Priority, поставленный Алисой руками, формулой не перезаписываем.
+  - `ICE` — число из строки ICE в теле issue; поменялась строка — поменяй и поле.
+  - `Status`: Backlog — без milestone, Todo — в текущем milestone, In Progress ставит рабочий
+    чат, когда берётся за задачу, Done — когда issue закрыта.
 - Менеджер-чат разбирает отзывы, создаёт issues после того, как Алиса подтвердила список,
   и собирает milestone. Кода он не пишет. Рабочий чат берёт одну issue.
 - Всё решённое по задаче записывается комментарием в issue, а не остаётся в переписке чата.
