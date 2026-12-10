@@ -52,6 +52,7 @@ import com.jaaliska.activitycalendar.R
 import com.jaaliska.activitycalendar.ui.UI_DATE
 import com.jaaliska.activitycalendar.ui.UI_MONTH
 import com.jaaliska.activitycalendar.ui.components.OnResume
+import com.jaaliska.activitycalendar.ui.components.WhileResumed
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.YearMonth
@@ -73,9 +74,11 @@ fun CalendarScreen(
     onDemoFailureShown: () -> Unit,
     onRetry: () -> Unit,
     onScreenResumed: () -> Unit,
+    keepTodayCurrent: suspend () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     OnResume(onScreenResumed)
+    WhileResumed(keepTodayCurrent)
 
     val snackbarHostState = remember { SnackbarHostState() }
     val demoFailure = stringResource(R.string.demo_failed)
@@ -179,7 +182,8 @@ private fun MonthPager(
         onPickMonth = { pickerShown = true },
         onToday = {
             onTodayClick()
-            scope.launch { pagerState.animateScrollToPage(ANCHOR_PAGE) }
+            val todayPage = pageOf(YearMonth.from(state.today), anchor)
+            scope.launch { pagerState.animateScrollToPage(todayPage) }
         },
     )
 

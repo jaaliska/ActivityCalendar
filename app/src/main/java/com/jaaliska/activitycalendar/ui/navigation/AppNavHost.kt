@@ -63,6 +63,7 @@ fun AppNavHost(
                 onDemoFailureShown = calendarViewModel::demoFailureShown,
                 onRetry = calendarViewModel::retry,
                 onScreenResumed = calendarViewModel::refreshSyncStatus,
+                keepTodayCurrent = calendarViewModel::keepTodayCurrent,
             )
         }
         composable(Destination.SETTINGS.route) {
