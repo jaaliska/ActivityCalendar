@@ -24,6 +24,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -31,6 +32,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
@@ -56,6 +58,7 @@ import com.jaaliska.activitycalendar.ui.healthconnect.timeAgo
 import com.jaaliska.activitycalendar.ui.openPrivacyPolicy
 import com.jaaliska.activitycalendar.ui.theme.swatch
 import java.time.LocalDate
+import kotlinx.coroutines.launch
 
 @Composable
 fun SettingsScreen(
@@ -75,6 +78,8 @@ fun SettingsScreen(
 
     val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    val noEmailApp = stringResource(R.string.settings_contact_no_email_app, DEVELOPER_EMAIL)
     var confirmingDemo by rememberSaveable { mutableStateOf(false) }
     var confirmingDemoRemoval by rememberSaveable { mutableStateOf(false) }
 
@@ -181,6 +186,17 @@ fun SettingsScreen(
                 title = stringResource(R.string.settings_privacy_policy_title),
                 subtitle = stringResource(R.string.settings_privacy_policy_subtitle),
                 onClick = { context.openPrivacyPolicy() },
+                trailing = {},
+            )
+            RowDivider()
+            SettingsRow(
+                title = stringResource(R.string.settings_contact_title),
+                subtitle = stringResource(R.string.settings_contact_subtitle),
+                onClick = {
+                    if (!context.contactDeveloper()) {
+                        scope.launch { snackbarHostState.showSnackbar(noEmailApp, duration = SnackbarDuration.Long) }
+                    }
+                },
                 trailing = {},
             )
         }
