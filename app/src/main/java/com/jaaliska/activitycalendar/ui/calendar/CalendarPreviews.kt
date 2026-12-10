@@ -88,6 +88,7 @@ private fun LandscapePreview() {
             onDemoFailureShown = {},
             onRetry = {},
             onScreenResumed = {},
+            keepTodayCurrent = {},
         )
     }
 }
