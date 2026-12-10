@@ -16,9 +16,12 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestCoroutineScheduler
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
@@ -32,10 +35,12 @@ import java.io.IOException
 import java.io.InputStream
 import java.time.Clock
 import java.time.Duration
+import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.YearMonth
 import java.time.ZoneId
+import java.util.TimeZone
 
 class CalendarViewModelTest {
 
@@ -294,6 +299,89 @@ class CalendarViewModelTest {
         assertEquals(2, recent.byType.single().count)
     }
 
+    @Test
+    fun `at midnight the outline and the last seven days move to the new day`() =
+        runTest(dispatcher) {
+            val repository = FakeRepository(
+                activities = listOf(
+                    activity("2026-08-17T07:20:00", ActivityType.YOGA),
+                    activity("2026-08-24T00:00:30", ActivityType.RUNNING),
+                ),
+                historyStart = HISTORY_START,
+            )
+            val viewModel = running(repository, clock = clockFrom("2026-08-23T23:59:00"))
+            backgroundScope.launch { viewModel.keepTodayCurrent() }
+            runCurrent()
+
+            advanceTimeBy(MINUTE_AND_A_BIT)
+
+            val state = calendarOf(viewModel)
+            val august24 = LocalDate.of(2026, 8, 24)
+            assertEquals(august24, state.today)
+            assertEquals(listOf(august24), state.page(august).todays())
+            assertEquals(LocalDate.of(2026, 8, 18), state.recent!!.from)
+            assertEquals(august24, state.recent!!.to)
+            assertEquals(listOf(ActivityType.RUNNING), state.recent!!.byType.map { it.type })
+        }
+
+    @Test
+    fun `back from the background after midnight, today is the new day`() = runTest(dispatcher) {
+        val viewModel = running(
+            FakeRepository(historyStart = HISTORY_START),
+            clock = clockFrom("2026-08-23T23:59:00"),
+        )
+        // The screen is away: nothing keeps today current while the clock passes midnight.
+        advanceTimeBy(Duration.ofHours(8).toMillis())
+        assertEquals(LocalDate.of(2026, 8, 23), calendarOf(viewModel).today)
+
+        backgroundScope.launch { viewModel.keepTodayCurrent() }
+        advanceTimeBy(1)
+
+        val state = calendarOf(viewModel)
+        assertEquals(LocalDate.of(2026, 8, 24), state.today)
+        assertEquals(listOf(LocalDate.of(2026, 8, 24)), state.page(august).todays())
+    }
+
+    @Test
+    fun `past the last midnight of a month, today is in the next month`() = runTest(dispatcher) {
+        val viewModel = running(
+            FakeRepository(historyStart = HISTORY_START),
+            clock = clockFrom("2026-08-31T23:59:00"),
+        )
+        backgroundScope.launch { viewModel.keepTodayCurrent() }
+        runCurrent()
+
+        advanceTimeBy(MINUTE_AND_A_BIT)
+
+        val state = calendarOf(viewModel)
+        assertEquals(YearMonth.of(2026, 9), YearMonth.from(state.today))
+        assertEquals(
+            listOf(LocalDate.of(2026, 9, 1)),
+            state.page(YearMonth.of(2026, 9)).todays(),
+        )
+    }
+
+    @Test
+    fun `the device clock follows a change of time zone`() {
+        val before = TimeZone.getDefault()
+        try {
+            TimeZone.setDefault(TimeZone.getTimeZone("Europe/Warsaw"))
+            assertEquals(ZoneId.of("Europe/Warsaw"), DeviceClock.zone)
+
+            TimeZone.setDefault(TimeZone.getTimeZone("America/New_York"))
+            assertEquals(ZoneId.of("America/New_York"), DeviceClock.zone)
+        } finally {
+            TimeZone.setDefault(before)
+        }
+    }
+
+    /** A clock that starts at [localTime] and moves on with the test's virtual time. */
+    private fun TestScope.clockFrom(localTime: String): Clock =
+        VirtualClock(testScheduler, LocalDateTime.parse(localTime).atZone(ZONE).toInstant())
+
+    private fun MonthPage.todays(): List<LocalDate> =
+        weeks.flatten().filter { it.isToday }.map { it.date }
+
     /** The state the screen ends up with once the repository has answered. */
     private fun TestScope.stateOf(repository: ActivityRepository): CalendarUiState {
         val viewModel = viewModelOn(repository)
@@ -309,8 +397,11 @@ class CalendarViewModelTest {
         weeks.flatten().single { it.date == date }
 
     /** A view model whose state is already being collected, the way the screen collects it. */
-    private fun TestScope.running(repository: ActivityRepository): CalendarViewModel {
-        val viewModel = viewModelOn(repository)
+    private fun TestScope.running(
+        repository: ActivityRepository,
+        clock: Clock = this@CalendarViewModelTest.clock,
+    ): CalendarViewModel {
+        val viewModel = viewModelOn(repository, clock = clock)
         backgroundScope.launch { viewModel.state.collect {} }
         advanceUntilIdle()
         return viewModel
@@ -346,6 +437,7 @@ class CalendarViewModelTest {
             parser = { ParsedActivities(emptyList(), emptyList()) },
             file = { InputStream.nullInputStream() },
         ),
+        clock: Clock = this.clock,
     ) = CalendarViewModel(
         observeCalendarMonths = ObserveCalendarMonths(repository),
         observeRecentSummary = ObserveRecentSummary(repository),
@@ -429,8 +521,21 @@ class CalendarViewModelTest {
         override suspend fun deleteAllFrom(source: ActivitySourceType) = Unit
     }
 
+    private class VirtualClock(
+        private val scheduler: TestCoroutineScheduler,
+        private val start: Instant,
+        private val zone: ZoneId = ZONE,
+    ) : Clock() {
+        override fun getZone(): ZoneId = zone
+
+        override fun withZone(zone: ZoneId): Clock = VirtualClock(scheduler, start, zone)
+
+        override fun instant(): Instant = start.plusMillis(scheduler.currentTime)
+    }
+
     private companion object {
 
+        const val MINUTE_AND_A_BIT = 61_000L
         val ZONE: ZoneId = ZoneId.of("Europe/Warsaw")
         val HISTORY_START: LocalDate = LocalDate.of(2026, 3, 11)
 

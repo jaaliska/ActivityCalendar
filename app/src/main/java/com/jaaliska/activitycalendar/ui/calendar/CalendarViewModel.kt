@@ -32,8 +32,10 @@ import kotlinx.coroutines.flow.scan
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.Clock
+import java.time.Duration
 import java.time.LocalDate
 import java.time.YearMonth
+import java.time.ZonedDateTime
 
 /**
  * Reads the months the calendar pages through. Which month is on screen belongs to the pager;
@@ -45,20 +47,20 @@ class CalendarViewModel(
     private val repository: ActivityRepository,
     private val getHealthConnectStatus: GetHealthConnectStatus,
     private val loadDemoData: LoadDemoData,
-    private val clock: Clock = Clock.systemDefaultZone(),
+    private val clock: Clock = DeviceClock,
 ) : ViewModel() {
 
-    /** The month the calendar opens on, and the month `Today` returns to. */
+    /** The month the calendar opens on; the pager counts its pages from it. */
     val anchor: YearMonth = YearMonth.now(clock)
 
-    private val today: LocalDate = LocalDate.now(clock)
+    private val today = MutableStateFlow(LocalDate.now(clock))
 
     private val requests = MutableStateFlow(Request(anchor, attempt = 0))
 
     private val selectedDay = MutableStateFlow<LocalDate?>(null)
 
     val state: StateFlow<CalendarUiState> = combine(
-        reads().scan(CalendarUiState.Calendar(today) as CalendarUiState, ::merge),
+        reads().scan(CalendarUiState.Calendar(today.value) as CalendarUiState, ::merge),
         selections(),
         recentSummaries(),
         ::withPanel,
@@ -66,7 +68,7 @@ class CalendarViewModel(
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS),
-            initialValue = CalendarUiState.Calendar(today),
+            initialValue = CalendarUiState.Calendar(today.value),
         )
 
     private val _demoFailed = MutableStateFlow(false)
@@ -88,6 +90,23 @@ class CalendarViewModel(
         viewModelScope.launch {
             _syncStopped.value = getHealthConnectStatus() == ConnectionStatus.Stopped
         }
+    }
+
+    /**
+     * Keeps today current for as long as the caller runs it: reads the date at once and again
+     * at every midnight. Never returns; the caller cancels it.
+     */
+    suspend fun keepTodayCurrent(): Nothing {
+        while (true) {
+            today.value = LocalDate.now(clock)
+            delay(untilTomorrow())
+        }
+    }
+
+    private fun untilTomorrow(): Long {
+        val now = ZonedDateTime.now(clock)
+        val tomorrow = now.toLocalDate().plusDays(1).atStartOfDay(now.zone)
+        return Duration.between(now, tomorrow).toMillis()
     }
 
     /** Says which month the pager has settled on, so its neighbours are read as well. */
@@ -160,11 +179,12 @@ class CalendarViewModel(
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    private fun recentSummaries(): Flow<PeriodSummary?> = requests
-        .map { it.attempt }
-        .distinctUntilChanged()
-        .flatMapLatest {
-            observeRecentSummary(today)
+    private fun recentSummaries(): Flow<PeriodSummary?> = combine(
+        requests.map { it.attempt }.distinctUntilChanged(),
+        today,
+    ) { _, day -> day }
+        .flatMapLatest { day ->
+            observeRecentSummary(day)
                 .map<PeriodSummary, PeriodSummary?> { summary -> summary }
                 .onStart { emit(null) }
                 .catch { emit(null) }
@@ -173,33 +193,33 @@ class CalendarViewModel(
     // A StateFlow already drops repeats, so paging back to a month that is already read
     // does not start the read again.
     @OptIn(ExperimentalCoroutinesApi::class)
-    private fun reads(): Flow<Read> = requests
-        .flatMapLatest { request ->
+    private fun reads(): Flow<Read> = combine(requests, today, ::Pair)
+        .flatMapLatest { (request, day) ->
             combine(
-                stored(request.month)
+                stored(request.month, day)
                     .catch { emit(CalendarUiState.Failed(request.month)) }
                     .onStart { emit(null) },
                 slowReadTicker(),
             ) { answer, slow -> Read(answer, slow) }
         }
 
-    private fun stored(month: YearMonth): Flow<CalendarUiState?> =
+    private fun stored(month: YearMonth, today: LocalDate): Flow<CalendarUiState?> =
         observeCalendarMonths(month).map { window ->
-            if (window.historyStart == null) CalendarUiState.NoData else window.calendar()
+            if (window.historyStart == null) CalendarUiState.NoData else window.calendar(today)
         }
 
-    private fun CalendarWindow.calendar() = CalendarUiState.Calendar(
+    private fun CalendarWindow.calendar(today: LocalDate) = CalendarUiState.Calendar(
         today = today,
-        pages = months.associate { it.month to it.page() },
+        pages = months.associate { it.month to it.page(today) },
     )
 
-    private fun MonthActivities.page() = MonthPage(
+    private fun MonthActivities.page(today: LocalDate) = MonthPage(
         month = month,
-        weeks = weeks.map { week -> week.map { it.day() } },
+        weeks = weeks.map { week -> week.map { it.day(today) } },
         historyStart = historyStart,
     )
 
-    private fun DayActivities.day() = CalendarDay(
+    private fun DayActivities.day(today: LocalDate) = CalendarDay(
         date = date,
         inMonth = inMonth,
         isToday = date == today,
