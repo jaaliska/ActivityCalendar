@@ -60,7 +60,7 @@ Needs JDK 21.
 The design and decision documents are in Russian, in [`docs/`](docs/):
 
 - [milestone-dev-plan.md](docs/plan/milestone-dev-plan.md) — what is built, in what order, and why.
-- [mvp-backlog.md](docs/mvp-backlog.md) — user stories with acceptance criteria.
+- [features.md](docs/features.md) — what the app can do, as user stories with acceptance criteria.
 - [data-model-notes.md](docs/data-model-notes.md) — the fields of every source and the domain model.
 - [data-sources.md](docs/data-sources.md) — where the data comes from and when there is none.
 - [ux/](docs/ux/) — information architecture, theme, mockups.
