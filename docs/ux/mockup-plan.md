@@ -7,7 +7,7 @@
 | **Владелец** | Разработчик (он же продукт) |
 | **Дата** | 2026-08-25 |
 | **Версия** | 13 — добавлен бриф 9: панель под сеткой и отметка дня с тренировкой |
-| **Связано** | [information-architecture.md](information-architecture.md) — экраны, переходы и состояния; [theme.md](theme.md) — цветовые схемы, шрифт, скругления; [milestone-dev-plan.md](../plan/milestone-dev-plan.md) — Блок 3; [mvp-backlog.md](../mvp-backlog.md) — критерии приёмки |
+| **Связано** | [information-architecture.md](information-architecture.md) — экраны, переходы и состояния; [theme.md](theme.md) — цветовые схемы, шрифт, скругления; [milestone-dev-plan.md](../plan/milestone-dev-plan.md) — Блок 3; [features.md](../features.md) — критерии приёмки |
 
 ## Как этим пользоваться
 
@@ -157,7 +157,7 @@
 
 **Последствие для Блока 5, не для дизайна:** календарь запрашивает из базы не календарный
 месяц, а всё шестинедельное окно сетки. Это же уточнение внесено в критерий A1
-в [mvp-backlog.md](../mvp-backlog.md).
+в [features.md](../features.md).
 
 ---
 
