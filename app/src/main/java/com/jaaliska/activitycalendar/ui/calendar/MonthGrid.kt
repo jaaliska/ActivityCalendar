@@ -46,11 +46,15 @@ fun MonthGrid(
 ) {
     val cellHeight = cellHeight()
     val weekdayRowHeight = weekdayRowHeight()
-    val moreWidth = moreActivitiesWidth()
+    val moreWidth = smallestMoreActivitiesWidth()
     BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
         val cellWidth = (maxWidth - CELL_GAP * (DAYS_IN_WEEK - 1)) / DAYS_IN_WEEK
         val marksWidth = cellWidth - CELL_PADDING_HORIZONTAL * 2
-        val maxIcons = if (STACKED_ICON * 2 + MARK_GAP * 2 + moreWidth <= marksWidth) 2 else 1
+        val twoIcons = STACKED_ICON * 2 + MARK_GAP
+        val iconRoom = IconRoom(
+            alone = if (twoIcons <= marksWidth) 2 else 1,
+            besideMore = if (twoIcons + MARK_GAP + moreWidth <= marksWidth) 2 else 1,
+        )
         Column(verticalArrangement = Arrangement.spacedBy(CELL_GAP)) {
             WeekdayRow(height = weekdayRowHeight)
             weeks.forEach { week ->
@@ -59,7 +63,7 @@ fun MonthGrid(
                         DayCell(
                             day = day,
                             selected = day.date == selectedDay,
-                            maxIcons = maxIcons,
+                            iconRoom = iconRoom,
                             onClick = { onDayClick(day.date) },
                             modifier = Modifier
                                 .weight(1f)
@@ -97,7 +101,7 @@ private fun WeekdayRow(height: Dp) {
 private fun DayCell(
     day: CalendarDay,
     selected: Boolean,
-    maxIcons: Int,
+    iconRoom: IconRoom,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -123,7 +127,7 @@ private fun DayCell(
         )
         ActivityMarks(
             day = day,
-            maxIcons = maxIcons,
+            iconRoom = iconRoom,
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .padding(bottom = MARKS_BOTTOM),
@@ -138,13 +142,21 @@ private fun cellColor(day: CalendarDay, selected: Boolean): Color = when {
     else -> MaterialTheme.colorScheme.surfaceContainerLow
 }
 
-/** Up to [maxIcons] icons side by side, the rest of the day's activities counted as `+N`. */
+/**
+ * How many icons a day cell has room for.
+ *
+ * @property alone icons that fit when nothing else is beside them
+ * @property besideMore icons that fit next to a `+N` at its smallest size
+ */
+private data class IconRoom(val alone: Int, val besideMore: Int)
+
+/** The day's activities as icons side by side, those that do not fit counted as `+N`. */
 @Composable
-private fun ActivityMarks(day: CalendarDay, maxIcons: Int, modifier: Modifier = Modifier) {
+private fun ActivityMarks(day: CalendarDay, iconRoom: IconRoom, modifier: Modifier = Modifier) {
     val types = day.types
     if (types.isEmpty()) return
 
-    val shown = types.take(maxIcons)
+    val shown = if (types.size <= iconRoom.alone) types else types.take(iconRoom.besideMore)
     val hidden = types.size - shown.size
     Row(
         modifier = modifier,
@@ -184,12 +196,12 @@ private fun weekdayRowHeight(): Dp {
     return maxOf(WEEKDAY_ROW_HEIGHT, label + WEEKDAY_ROW_GAP)
 }
 
-/** How wide `+N` is at its full size, with the widest single-digit N. */
+/** How wide `+N` is at the smallest size it shrinks to, with the widest single-digit N. */
 @Composable
-private fun moreActivitiesWidth(): Dp {
+private fun smallestMoreActivitiesWidth(): Dp {
     val measurer = rememberTextMeasurer()
     val text = stringResource(R.string.calendar_more_activities, WIDEST_DIGIT)
-    val style = MaterialTheme.typography.labelSmall
+    val style = MaterialTheme.typography.labelSmall.copy(fontSize = MIN_MORE_FONT_SIZE)
     val width = remember(text, style, measurer) { measurer.measure(text, style).size.width }
     return with(LocalDensity.current) { width.toDp() }
 }
