@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.HorizontalPager
@@ -115,18 +116,12 @@ fun CalendarScreen(
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { innerPadding ->
-        // Six rows of grid and a panel do not fit a landscape screen, so a short screen scrolls.
         BoxWithConstraints(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
-            val screenScrolls = maxHeight < TALL_ENOUGH
-            val scroll = if (screenScrolls) {
-                Modifier.verticalScroll(rememberScrollState())
-            } else {
-                Modifier
-            }
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .then(scroll),
+                    .verticalScroll(rememberScrollState())
+                    .heightIn(min = maxHeight),
             ) {
                 if (syncStopped) {
                     SyncStoppedBanner(onFixClick = onHealthConnectClick)
@@ -142,13 +137,12 @@ fun CalendarScreen(
 
                     is CalendarUiState.Failed -> {
                         MonthRow(month = state.month)
-                        LoadErrorState(onRetry = onRetry)
+                        LoadErrorState(onRetry = onRetry, modifier = Modifier.weight(1f))
                     }
 
                     is CalendarUiState.Calendar -> MonthPager(
                         state = state,
                         anchor = anchor,
-                        panelScrolls = !screenScrolls,
                         onMonthSettled = onMonthSettled,
                         onDaySelected = onDaySelected,
                         onTodayClick = onTodayClick,
@@ -165,7 +159,6 @@ fun CalendarScreen(
 private fun MonthPager(
     state: CalendarUiState.Calendar,
     anchor: YearMonth,
-    panelScrolls: Boolean,
     onMonthSettled: (YearMonth) -> Unit,
     onDaySelected: (LocalDate) -> Unit,
     onTodayClick: () -> Unit,
@@ -216,7 +209,6 @@ private fun MonthPager(
         selectedDay = state.selectedDay,
         activities = state.selectedDayActivities,
         recent = state.recent,
-        scrollable = panelScrolls,
     )
 
     if (pickerShown) {
@@ -434,6 +426,3 @@ private val BANNER_SHAPE = RoundedCornerShape(12.dp)
 
 private val ARROW_BUTTON = 48.dp
 private val TEXT_BUTTON_PADDING = 24.dp
-
-/** Below this the calendar does not fit at all, and the screen has to scroll. */
-private val TALL_ENOUGH = 600.dp
