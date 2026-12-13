@@ -11,7 +11,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -31,6 +32,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.res.painterResource
@@ -107,7 +110,7 @@ private fun ChooseFileButton(label: String, enabled: Boolean, onClick: () -> Uni
         enabled = enabled,
         modifier = Modifier
             .fillMaxWidth()
-            .height(48.dp),
+            .heightIn(min = 48.dp),
     ) {
         Icon(
             painter = painterResource(R.drawable.ic_folder_open),
@@ -157,22 +160,13 @@ private fun ReportCard(report: ImportReport) {
             title = stringResource(R.string.import_complete),
             tint = MaterialTheme.colorScheme.primary,
         )
-        Row(modifier = Modifier.padding(top = 20.dp)) {
-            Count(
-                value = report.imported,
-                label = stringResource(R.string.import_added),
-                modifier = Modifier.weight(1f),
-            )
-            Count(
-                value = report.duplicates,
-                label = stringResource(R.string.import_duplicates),
-                modifier = Modifier.weight(1f),
-            )
+        EvenColumnsOrStack(modifier = Modifier.padding(top = 20.dp)) {
+            Count(value = report.imported, label = stringResource(R.string.import_added))
+            Count(value = report.duplicates, label = stringResource(R.string.import_duplicates))
             Count(
                 value = report.skippedRows,
                 label = stringResource(R.string.import_skipped),
                 accented = report.skippedRows > 0,
-                modifier = Modifier.weight(1f),
             )
         }
         if (report.from != null && report.to != null) {
@@ -218,6 +212,39 @@ private fun Count(
             color = if (accented) color else MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 2.dp),
         )
+    }
+}
+
+/**
+ * Lays its children out as equal columns while each still has room for its longest word,
+ * and one under the other once any of them would not.
+ */
+@Composable
+private fun EvenColumnsOrStack(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    Layout(content = content, modifier = modifier) { measurables, constraints ->
+        val width = constraints.maxWidth
+        val share = width / measurables.size.coerceAtLeast(1)
+        val inColumns = measurables.all { it.minIntrinsicWidth(Constraints.Infinity) <= share }
+        val gap = STACK_GAP.roundToPx()
+        val placeables = measurables.map {
+            it.measure(Constraints(maxWidth = if (inColumns) share else width))
+        }
+        val height = if (inColumns) {
+            placeables.maxOf { it.height }
+        } else {
+            placeables.sumOf { it.height } + gap * (placeables.size - 1)
+        }
+        layout(width, height) {
+            var y = 0
+            placeables.forEachIndexed { index, placeable ->
+                if (inColumns) {
+                    placeable.place(share * index, 0)
+                } else {
+                    placeable.place(0, y)
+                    y += placeable.height + gap
+                }
+            }
+        }
     }
 }
 
@@ -345,7 +372,7 @@ private fun Step(number: Int, text: String) {
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.primary,
             textAlign = TextAlign.Center,
-            modifier = Modifier.size(width = 20.dp, height = 20.dp),
+            modifier = Modifier.widthIn(min = 20.dp),
         )
         Text(
             text = text,
@@ -420,6 +447,7 @@ private val INSTRUCTION_WARNINGS = listOf(
 )
 
 private const val DISABLED_ALPHA = 0.5f
+private val STACK_GAP = 12.dp
 
 /** File providers disagree on how a `.csv` is typed, so the picker accepts all of these. */
 private val CSV_MIME_TYPES = arrayOf(

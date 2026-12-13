@@ -36,7 +36,7 @@
     <string name="calendar_today">Today</string>
     <string name="calendar_previous_year">Previous year</string>
     <string name="calendar_next_year">Next year</string>
-    <string name="calendar_more_activities">+%1$d</string>
+    <string name="calendar_more_activities" translatable="false">+%1$d</string>
     <string name="calendar_history_start">Your history starts on %1$s</string>
     <string name="calendar_add_older_history">Add older history from CSV</string>
     <string name="calendar_error_title">Couldn\'t load your workouts</string>
@@ -51,9 +51,9 @@
     <string name="panel_column_distance">Distance</string>
     <string name="panel_column_time">Time</string>
     <string name="panel_nothing_recent">No workouts in the last 7 days</string>
-    <string name="panel_distance_km">%1$s km</string>
-    <string name="panel_duration_minutes">%1$d min</string>
-    <string name="panel_duration_hours">%1$d h %2$02d min</string>
+    <string name="panel_distance_km">%1$s\u00A0km</string>
+    <string name="panel_duration_minutes">%1$d\u00A0min</string>
+    <string name="panel_duration_hours">%1$d\u00A0h\u00A0%2$02d\u00A0min</string>
 
     <plurals name="panel_day_activities">
         <item quantity="one">%1$d activity</item>
@@ -208,7 +208,7 @@
     <string name="import_error_open">The file could not be opened. It may have been moved or deleted.</string>
 
     <string name="instruction_title">How to export CSV from Garmin Connect</string>
-    <string name="instruction_step_open">Open connect.garmin.com in a desktop browser and sign in.</string>
+    <string name="instruction_step_open">Open connect.\u200Bgarmin.\u200Bcom in a desktop browser and sign in.</string>
     <string name="instruction_step_activities">Go to Activities, then All Activities.</string>
     <string name="instruction_step_scroll">Scroll the list down to your oldest activity.</string>
     <string name="instruction_step_export">Click Export CSV in the top right corner.</string>
