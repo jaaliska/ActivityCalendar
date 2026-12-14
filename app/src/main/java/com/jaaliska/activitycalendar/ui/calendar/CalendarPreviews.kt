@@ -62,6 +62,11 @@ private fun GreenPreview() = PreviewScreen(null, scheme = ColorSchemeChoice.GREE
 @Composable
 private fun GreenDarkPreview() = PreviewScreen(null, ColorSchemeChoice.GREEN, dark = true)
 
+/** The largest system font on the narrowest screen: numbers go under each type. */
+@Preview(name = "Largest font", widthDp = 320, heightDp = 844, fontScale = 2f)
+@Composable
+private fun LargestFontPreview() = PreviewScreen(selectedDay = null)
+
 /** The whole screen in landscape, where it has to scroll to show the panel. */
 @Preview(name = "Landscape", widthDp = 844, heightDp = 390)
 @Composable

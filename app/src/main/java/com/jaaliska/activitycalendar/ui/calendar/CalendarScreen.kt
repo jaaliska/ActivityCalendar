@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.HorizontalPager
@@ -45,16 +46,25 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.jaaliska.activitycalendar.R
 import com.jaaliska.activitycalendar.ui.UI_DATE
 import com.jaaliska.activitycalendar.ui.UI_MONTH
+import com.jaaliska.activitycalendar.ui.components.FittedText
+import com.jaaliska.activitycalendar.ui.components.wholeWordsStyle
 import com.jaaliska.activitycalendar.ui.components.OnResume
+import com.jaaliska.activitycalendar.ui.components.TextWithTrailing
 import com.jaaliska.activitycalendar.ui.components.WhileResumed
 import kotlinx.coroutines.launch
 import java.time.LocalDate
+import java.time.Month
 import java.time.YearMonth
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -93,7 +103,7 @@ fun CalendarScreen(
         modifier = modifier,
         topBar = {
             TopAppBar(
-                title = { Text(text = stringResource(R.string.app_name)) },
+                title = { FittedText(text = stringResource(R.string.app_name)) },
                 actions = {
                     IconButton(onClick = onSettingsClick) {
                         Icon(
@@ -106,18 +116,12 @@ fun CalendarScreen(
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { innerPadding ->
-        // Six rows of grid and a panel do not fit a landscape screen, so a short screen scrolls.
         BoxWithConstraints(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
-            val screenScrolls = maxHeight < TALL_ENOUGH
-            val scroll = if (screenScrolls) {
-                Modifier.verticalScroll(rememberScrollState())
-            } else {
-                Modifier
-            }
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .then(scroll),
+                    .verticalScroll(rememberScrollState())
+                    .heightIn(min = maxHeight),
             ) {
                 if (syncStopped) {
                     SyncStoppedBanner(onFixClick = onHealthConnectClick)
@@ -133,13 +137,12 @@ fun CalendarScreen(
 
                     is CalendarUiState.Failed -> {
                         MonthRow(month = state.month)
-                        LoadErrorState(onRetry = onRetry)
+                        LoadErrorState(onRetry = onRetry, modifier = Modifier.weight(1f))
                     }
 
                     is CalendarUiState.Calendar -> MonthPager(
                         state = state,
                         anchor = anchor,
-                        panelScrolls = !screenScrolls,
                         onMonthSettled = onMonthSettled,
                         onDaySelected = onDaySelected,
                         onTodayClick = onTodayClick,
@@ -156,7 +159,6 @@ fun CalendarScreen(
 private fun MonthPager(
     state: CalendarUiState.Calendar,
     anchor: YearMonth,
-    panelScrolls: Boolean,
     onMonthSettled: (YearMonth) -> Unit,
     onDaySelected: (LocalDate) -> Unit,
     onTodayClick: () -> Unit,
@@ -191,7 +193,7 @@ private fun MonthPager(
         state = pagerState,
         verticalAlignment = Alignment.Top,
         beyondViewportPageCount = 1,
-        modifier = Modifier.height(MONTH_GRID_HEIGHT),
+        modifier = Modifier.height(monthGridHeight()),
     ) { page ->
         MonthGrid(
             weeks = state.page(monthAt(page, anchor)).weeks,
@@ -207,7 +209,6 @@ private fun MonthPager(
         selectedDay = state.selectedDay,
         activities = state.selectedDayActivities,
         recent = state.recent,
-        scrollable = panelScrolls,
     )
 
     if (pickerShown) {
@@ -233,45 +234,28 @@ private fun MonthRow(
     onToday: () -> Unit = {},
 ) {
     Column {
-        Row(
+        BoxWithConstraints(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(start = 4.dp, end = 4.dp, bottom = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
         ) {
-            IconButton(onClick = onPrevious) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_chevron_left),
-                    contentDescription = stringResource(R.string.calendar_previous_month),
-                )
+            val today = stringResource(R.string.calendar_today)
+            val monthControls = @Composable { modifier: Modifier ->
+                MonthControls(month, onPrevious, onNext, onPickMonth, modifier)
             }
-            TextButton(onClick = onPickMonth) {
-                Box(contentAlignment = Alignment.Center) {
-                    // Holds the width of the longest month name, so neither the arrow next
-                    // to it nor the grid below it moves as the months go by.
-                    Text(
-                        text = WIDEST_MONTH,
-                        style = MaterialTheme.typography.titleMedium,
-                        maxLines = 1,
-                        modifier = Modifier.alpha(0f),
-                    )
-                    Text(
-                        text = month.format(UI_MONTH),
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        maxLines = 1,
-                    )
+            val todayButton = @Composable {
+                TextButton(onClick = onToday) { Text(today) }
+            }
+            if (todayFitsBeside(month, today, maxWidth)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    monthControls(Modifier.weight(1f))
+                    todayButton()
                 }
-            }
-            IconButton(onClick = onNext) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_chevron_right),
-                    contentDescription = stringResource(R.string.calendar_next_month),
-                )
-            }
-            Spacer(Modifier.weight(1f))
-            TextButton(onClick = onToday) {
-                Text(stringResource(R.string.calendar_today))
+            } else {
+                Column(horizontalAlignment = Alignment.End) {
+                    monthControls(Modifier.fillMaxWidth())
+                    todayButton()
+                }
             }
         }
         if (reading) {
@@ -280,20 +264,113 @@ private fun MonthRow(
     }
 }
 
+/** The month between the arrows that step to the one before and after it. */
+@Composable
+private fun MonthControls(
+    month: YearMonth,
+    onPrevious: () -> Unit,
+    onNext: () -> Unit,
+    onPickMonth: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
+        IconButton(onClick = onPrevious) {
+            Icon(
+                painter = painterResource(R.drawable.ic_chevron_left),
+                contentDescription = stringResource(R.string.calendar_previous_month),
+            )
+        }
+        TextButton(onClick = onPickMonth, modifier = Modifier.weight(1f, fill = false)) {
+            MonthName(month)
+        }
+        IconButton(onClick = onNext) {
+            Icon(
+                painter = painterResource(R.drawable.ic_chevron_right),
+                contentDescription = stringResource(R.string.calendar_next_month),
+            )
+        }
+    }
+}
+
+/**
+ * Whether `Today` leaves the month room for its longest word at full size. When it does not,
+ * `Today` goes on a line of its own under the month.
+ */
+@Composable
+private fun todayFitsBeside(month: YearMonth, today: String, width: Dp): Boolean {
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val monthStyle = MaterialTheme.typography.titleMedium
+    val todayStyle = MaterialTheme.typography.labelLarge
+    return remember(month.year, today, width, measurer, density, monthStyle, todayStyle) {
+        val longestWord = Month.entries
+            .flatMap { YearMonth.of(month.year, it).format(UI_MONTH).split(' ') }
+            .maxOf { measurer.measure(it, monthStyle).size.width }
+        val todayWidth = measurer.measure(today, todayStyle).size.width
+        val needed = with(density) {
+            longestWord.toDp() + todayWidth.toDp() + ARROW_BUTTON * 2 + TEXT_BUTTON_PADDING * 2
+        }
+        needed <= width
+    }
+}
+
+/**
+ * The month and year, as wide as the widest month of that year so neither the arrow next to it
+ * nor the grid below moves as the months go by. Wraps onto a second line when the row has no
+ * room for it, and gets smaller only when a single word would not fit.
+ */
+@Composable
+private fun MonthName(month: YearMonth) {
+    val measurer = rememberTextMeasurer()
+    val names = remember(month.year) {
+        Month.entries.map { YearMonth.of(month.year, it).format(UI_MONTH) }
+    }
+    BoxWithConstraints(contentAlignment = Alignment.Center) {
+        val style = wholeWordsStyle(
+            words = names.flatMap { it.split(' ') },
+            style = MaterialTheme.typography.titleMedium,
+            maxWidth = constraints.maxWidth,
+        )
+        val widest = remember(names, style, measurer) {
+            names.maxBy { measurer.measure(it, style).size.width }
+        }
+        Text(
+            text = widest,
+            style = style,
+            textAlign = TextAlign.Center,
+            modifier = Modifier
+                .alpha(0f)
+                .clearAndSetSemantics {},
+        )
+        Text(
+            text = month.format(UI_MONTH),
+            style = style,
+            color = MaterialTheme.colorScheme.onSurface,
+            textAlign = TextAlign.Center,
+        )
+    }
+}
+
 /** Above the month while Health Connect has stopped filling it: what happened, and where to fix it. */
 @Composable
 private fun SyncStoppedBanner(onFixClick: () -> Unit) {
     Banner(icon = R.drawable.ic_sync_disabled, onClick = onFixClick) {
-        Text(
-            text = stringResource(R.string.calendar_sync_banner),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onPrimaryContainer,
+        TextWithTrailing(
             modifier = Modifier.weight(1f),
-        )
-        Text(
-            text = stringResource(R.string.calendar_sync_banner_action),
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.primary,
+            text = {
+                Text(
+                    text = stringResource(R.string.calendar_sync_banner),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                )
+            },
+            trailing = {
+                Text(
+                    text = stringResource(R.string.calendar_sync_banner_action),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            },
         )
     }
 }
@@ -347,8 +424,5 @@ private fun Banner(
 
 private val BANNER_SHAPE = RoundedCornerShape(12.dp)
 
-// The longest month name the row has to hold; the digits stand in for any year.
-private const val WIDEST_MONTH = "September 0000"
-
-/** Below this the calendar does not fit at all, and the screen has to scroll. */
-private val TALL_ENOUGH = 600.dp
+private val ARROW_BUTTON = 48.dp
+private val TEXT_BUTTON_PADDING = 24.dp

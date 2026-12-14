@@ -7,9 +7,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -28,6 +30,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.jaaliska.activitycalendar.R
+import com.jaaliska.activitycalendar.ui.components.FittedText
 import java.time.Month
 import java.time.YearMonth
 import java.time.format.TextStyle
@@ -52,6 +55,7 @@ fun MonthYearDialog(
                 year = year,
                 shown = shown,
                 onPick = { month -> onPick(YearMonth.of(year, month)) },
+                modifier = Modifier.verticalScroll(rememberScrollState()),
             )
         },
         confirmButton = {
@@ -88,8 +92,13 @@ private fun YearRow(year: Int, onYearChange: (Int) -> Unit) {
 }
 
 @Composable
-private fun MonthGridOfYear(year: Int, shown: YearMonth, onPick: (Month) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+private fun MonthGridOfYear(
+    year: Int,
+    shown: YearMonth,
+    onPick: (Month) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Month.entries.chunked(MONTHS_PER_ROW).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 row.forEach { month ->
@@ -114,7 +123,7 @@ private fun MonthCell(
 ) {
     Box(
         modifier = modifier
-            .height(48.dp)
+            .heightIn(min = 48.dp)
             .background(
                 color = if (selected) {
                     MaterialTheme.colorScheme.secondaryContainer
@@ -123,10 +132,11 @@ private fun MonthCell(
                 },
                 shape = RoundedCornerShape(12.dp),
             )
-            .clickable(onClick = onClick),
+            .clickable(onClick = onClick)
+            .padding(horizontal = 4.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(
+        FittedText(
             text = month.getDisplayName(TextStyle.SHORT, Locale.ENGLISH),
             style = MaterialTheme.typography.bodyMedium,
             textAlign = TextAlign.Center,

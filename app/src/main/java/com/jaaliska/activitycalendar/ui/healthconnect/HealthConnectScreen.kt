@@ -16,6 +16,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -52,6 +54,8 @@ import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.PermissionController
 import com.jaaliska.activitycalendar.R
 import com.jaaliska.activitycalendar.ui.components.DetailTopBar
+import com.jaaliska.activitycalendar.ui.components.DialogText
+import com.jaaliska.activitycalendar.ui.components.TextWithTrailing
 import com.jaaliska.activitycalendar.ui.components.OnResume
 import java.time.Instant
 
@@ -327,25 +331,26 @@ private fun Connected(
                 modifier = Modifier.padding(top = 12.dp),
             )
         } else {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            TextWithTrailing(
+                gap = 8.dp,
                 modifier = Modifier.padding(top = 12.dp),
-            ) {
-                Text(
-                    text = stringResource(R.string.health_connect_foreground_only),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.weight(1f),
-                )
-                Text(
-                    text = stringResource(R.string.health_connect_fix_it),
-                    style = MaterialTheme.typography.bodySmall,
-                    fontWeight = FontWeight.Medium,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.clickable(onClick = onFixBackground),
-                )
-            }
+                text = {
+                    Text(
+                        text = stringResource(R.string.health_connect_foreground_only),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                },
+                trailing = {
+                    Text(
+                        text = stringResource(R.string.health_connect_fix_it),
+                        style = MaterialTheme.typography.bodySmall,
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.clickable(onClick = onFixBackground),
+                    )
+                },
+            )
         }
     }
     ActionButton(
@@ -404,7 +409,7 @@ private fun RebuildDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.health_connect_rebuild_title)) },
-        text = { Text(stringResource(R.string.health_connect_rebuild_text)) },
+        text = { DialogText(stringResource(R.string.health_connect_rebuild_text)) },
         confirmButton = {
             TextButton(onClick = onConfirm) {
                 Text(stringResource(R.string.health_connect_rebuild_confirm))
@@ -557,8 +562,9 @@ private fun CheckItem(
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Box(
                 modifier = Modifier
-                    .size(24.dp)
-                    .background(MaterialTheme.colorScheme.primary, CircleShape),
+                    .sizeIn(minWidth = 24.dp, minHeight = 24.dp)
+                    .background(MaterialTheme.colorScheme.primary, CircleShape)
+                    .padding(horizontal = 4.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
@@ -608,7 +614,7 @@ private fun ActionButton(
         shape = RoundedCornerShape(24.dp),
         modifier = modifier
             .fillMaxWidth()
-            .height(48.dp),
+            .heightIn(min = 48.dp),
     ) {
         if (icon != null) {
             Icon(
@@ -627,7 +633,7 @@ private fun QuietLink(text: String, onClick: () -> Unit) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(44.dp)
+            .heightIn(min = 44.dp)
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
