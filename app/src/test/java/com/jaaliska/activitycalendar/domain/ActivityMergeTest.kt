@@ -98,6 +98,19 @@ class ActivityMergeTest {
     }
 
     @Test
+    fun `between two records of one source the later one wins`() {
+        val changed = fromHealthConnect.copy(
+            type = ActivityType.RUNNING_TREADMILL,
+            duration = Duration.ofMinutes(40),
+        )
+
+        val merged = fromHealthConnect.mergeWith(changed)
+
+        assertEquals(ActivityType.RUNNING_TREADMILL, merged.type)
+        assertEquals(Duration.ofMinutes(40), merged.duration)
+    }
+
+    @Test
     fun `a workout of no known type takes the type of the other record`() {
         val unknown = fromHealthConnect.copy(type = ActivityType.UNKNOWN)
 

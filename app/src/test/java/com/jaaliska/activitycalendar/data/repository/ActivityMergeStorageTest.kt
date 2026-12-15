@@ -191,6 +191,24 @@ class ActivityMergeStorageTest {
     }
 
     @Test
+    fun `a workout changed in Health Connect replaces what is stored`() = runTest {
+        repository.save(listOf(fromHealthConnect))
+
+        repository.save(
+            listOf(
+                fromHealthConnect.copy(
+                    type = ActivityType.RUNNING_TREADMILL,
+                    duration = Duration.ofMinutes(40),
+                ),
+            ),
+        )
+
+        val stored = repository.getMonth(august).single()
+        assertEquals(ActivityType.RUNNING_TREADMILL, stored.type)
+        assertEquals(Duration.ofMinutes(40), stored.duration)
+    }
+
+    @Test
     fun `the mirror keeps an activity Health Connect now gives under another type`() = runTest {
         repository.save(listOf(fromHealthConnect))
 

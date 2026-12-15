@@ -23,10 +23,11 @@ private val MEASUREMENT_SOURCES = listOf(
 /**
  * Combines two records of the same activity into one, taking every field from the source
  * that is trusted with it. A missing value always loses to a present one, however the
- * sources rank; for the type, [ActivityType.UNKNOWN] counts as missing. Identity of the
+ * sources rank; for the type, [ActivityType.UNKNOWN] counts as missing. When both records
+ * come from one source, [other] wins: it is the newer word of that source. Identity of the
  * record — its id, source and source id — stays as it is here.
  *
- * @param other the same activity as told by another source
+ * @param other the same activity as told later, by another source or by the same one
  * @throws IllegalArgumentException if [other] starts at another time
  */
 fun Activity.mergeWith(other: Activity): Activity {
@@ -56,7 +57,10 @@ fun List<Activity>.mergeDuplicates(): List<Activity> {
     return byStart.values.toList()
 }
 
-/** Reads one field off the record whose source is trusted with it; `null` if neither has it. */
+/**
+ * Reads one field off the record whose source is trusted with it, [other] on a tie;
+ * `null` if neither has it.
+ */
 private fun <T> Activity.choose(
     other: Activity,
     priority: List<ActivitySourceType>,
@@ -66,7 +70,7 @@ private fun <T> Activity.choose(
     val theirs = value(other)
     if (own == null) return theirs
     if (theirs == null) return own
-    return if (priority.rankOf(source) <= priority.rankOf(other.source)) own else theirs
+    return if (priority.rankOf(source) < priority.rankOf(other.source)) own else theirs
 }
 
 /** An unlisted source is trusted least: a source nobody ranked cannot outrank a ranked one. */
