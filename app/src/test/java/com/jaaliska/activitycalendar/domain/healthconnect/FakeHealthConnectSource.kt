@@ -18,6 +18,8 @@ class FakeHealthConnectSource(
 
     override val permissions: Set<String> = setOf("read-exercise", "read-in-background")
 
+    override val typeMappingVersion: Int = TYPE_MAPPING_VERSION
+
     /** What the next call for changes answers with. */
     var changed: List<Activity> = emptyList()
 
@@ -38,8 +40,11 @@ class FakeHealthConnectSource(
 
     private var tokensTaken = 0
 
-    private companion object {
-        const val HISTORY_START_YEAR = 1970
+    companion object {
+        private const val HISTORY_START_YEAR = 1970
+
+        /** The type mapping version the fake reads with. */
+        const val TYPE_MAPPING_VERSION = 2
     }
 
     override fun availability(): HealthConnectAvailability = availability

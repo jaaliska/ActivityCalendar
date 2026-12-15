@@ -50,8 +50,8 @@ class SyncHealthConnect(
     /**
      * Stores the sessions Health Connect has and drops the ones it no longer has. Within
      * [SyncScope.CHANGES] the first synchronisation reads the whole history, later ones only
-     * what changed since. A call made while another synchronisation runs waits for it instead
-     * of reading in parallel.
+     * what changed since, unless the history was stored with an older type mapping. A call made
+     * while another synchronisation runs waits for it instead of reading in parallel.
      */
     suspend operator fun invoke(scope: SyncScope = SyncScope.CHANGES): SyncResult = mutex.withLock {
         if (!source.hasRequiredPermissions()) return@withLock SyncResult.NotConnected
@@ -65,7 +65,8 @@ class SyncHealthConnect(
 
     private suspend fun syncChanges(): SyncResult.Synced {
         val token = syncState.changesToken.first()
-        val added = if (token == null) fullSync() else incrementalSync(token)
+        val mappingIsStale = syncState.typeMappingVersion.first() < source.typeMappingVersion
+        val added = if (token == null || mappingIsStale) fullSync() else incrementalSync(token)
         val to = LocalDateTime.now(clock)
         return SyncResult.Synced(added, mirror(to.minusDays(MIRROR_WINDOW_DAYS), to))
     }
@@ -82,6 +83,7 @@ class SyncHealthConnect(
         val activities = source.getActivities(HISTORY_START, LocalDateTime.now(clock))
         val added = repository.save(activities)
         syncState.record(token, Instant.now(clock), sawSessions = activities.isNotEmpty())
+        syncState.recordTypeMappingVersion(source.typeMappingVersion)
         return added
     }
 

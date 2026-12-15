@@ -35,6 +35,8 @@ class PlatformHealthConnectSource(
     override val permissions: Set<String> =
         requiredPermissions + HealthPermission.PERMISSION_READ_HEALTH_DATA_IN_BACKGROUND
 
+    override val typeMappingVersion: Int = HEALTH_CONNECT_TYPE_MAPPING_VERSION
+
     private val client: HealthConnectClient by lazy { HealthConnectClient.getOrCreate(context) }
 
     override fun availability(): HealthConnectAvailability =
