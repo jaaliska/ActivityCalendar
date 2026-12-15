@@ -8,6 +8,12 @@ private val TITLE_SOURCES = listOf(
     ActivitySourceType.HEALTH_CONNECT,
 )
 
+/** Sources ordered by how much their type is trusted, the most trusted one first. */
+private val TYPE_SOURCES = listOf(
+    ActivitySourceType.HEALTH_CONNECT,
+    ActivitySourceType.GARMIN_CSV,
+)
+
 /** Sources ordered by how much their duration and distance are trusted, the most trusted one first. */
 private val MEASUREMENT_SOURCES = listOf(
     ActivitySourceType.HEALTH_CONNECT,
@@ -17,16 +23,19 @@ private val MEASUREMENT_SOURCES = listOf(
 /**
  * Combines two records of the same activity into one, taking every field from the source
  * that is trusted with it. A missing value always loses to a present one, however the
- * sources rank. Identity of the record — its id, source and source id — stays as it is here.
+ * sources rank; for the type, [ActivityType.UNKNOWN] counts as missing. Identity of the
+ * record — its id, source and source id — stays as it is here.
  *
  * @param other the same activity as told by another source
- * @throws IllegalArgumentException if [other] is a different activity
+ * @throws IllegalArgumentException if [other] starts at another time
  */
 fun Activity.mergeWith(other: Activity): Activity {
-    require(startTimeLocal == other.startTimeLocal && type == other.type) {
-        "activities of different start time or type cannot be merged"
+    require(startTimeLocal == other.startTimeLocal) {
+        "activities of different start time cannot be merged"
     }
     return copy(
+        type = choose(other, TYPE_SOURCES) { it.type.takeIf { t -> t != ActivityType.UNKNOWN } }
+            ?: type,
         duration = choose(other, MEASUREMENT_SOURCES) { it.duration.takeIf { d -> !d.isZero } }
             ?: duration,
         distanceMeters = choose(other, MEASUREMENT_SOURCES) { it.distanceMeters },
@@ -39,13 +48,12 @@ fun Activity.mergeWith(other: Activity): Activity {
  * appearance. What wins in a fold is what [mergeWith] says.
  */
 fun List<Activity>.mergeDuplicates(): List<Activity> {
-    val byKey = LinkedHashMap<Pair<LocalDateTime, ActivityType>, Activity>(size)
+    val byStart = LinkedHashMap<LocalDateTime, Activity>(size)
     forEach { activity ->
-        val key = activity.startTimeLocal to activity.type
-        val kept = byKey[key]
-        byKey[key] = kept?.mergeWith(activity) ?: activity
+        val kept = byStart[activity.startTimeLocal]
+        byStart[activity.startTimeLocal] = kept?.mergeWith(activity) ?: activity
     }
-    return byKey.values.toList()
+    return byStart.values.toList()
 }
 
 /** Reads one field off the record whose source is trusted with it; `null` if neither has it. */

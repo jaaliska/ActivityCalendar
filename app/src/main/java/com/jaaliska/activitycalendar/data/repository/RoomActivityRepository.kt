@@ -54,10 +54,10 @@ class RoomActivityRepository(private val database: AppDatabase) : ActivityReposi
         toExclusive: LocalDateTime,
         kept: List<Activity>,
     ): Int = database.withTransaction {
-        val keys = kept.map { it.startTimeLocal.toDbString() to it.type.name }.toSet()
+        val keptStarts = kept.mapTo(HashSet()) { it.startTimeLocal.toDbString() }
         val gone = dao
             .getInRangeFromSource(from.toDbString(), toExclusive.toDbString(), source.name)
-            .filterNot { (it.startTimeLocal to it.type) in keys }
+            .filterNot { it.startTimeLocal in keptStarts }
         if (gone.isEmpty()) 0 else dao.deleteByIds(gone.map { it.id })
     }
 
@@ -75,9 +75,9 @@ class RoomActivityRepository(private val database: AppDatabase) : ActivityReposi
     private suspend fun mergeChunk(activities: List<Activity>): List<ActivityEntity> {
         val stored = dao
             .getByStartTimes(activities.map { it.startTimeLocal.toDbString() })
-            .associateBy { it.startTimeLocal to it.type }
+            .associateBy { it.startTimeLocal }
         return activities.mapNotNull { incoming ->
-            val row = stored[incoming.startTimeLocal.toDbString() to incoming.type.name]
+            val row = stored[incoming.startTimeLocal.toDbString()]
                 ?: return@mapNotNull null
             // An unchanged row is left alone: rewriting it would make every reader re-read.
             row.toDomain().mergeWith(incoming).toEntity().takeIf { it != row }

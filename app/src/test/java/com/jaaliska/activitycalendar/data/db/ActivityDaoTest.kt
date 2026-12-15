@@ -71,7 +71,7 @@ class ActivityDaoTest {
     }
 
     @Test
-    fun `same start and type is not inserted twice`() = runTest {
+    fun `same start is not inserted twice`() = runTest {
         val first = sample(type = ActivityType.RUNNING, title = "Первая")
         val duplicate = sample(type = ActivityType.RUNNING, title = "Импортирована повторно")
 
@@ -85,15 +85,15 @@ class ActivityDaoTest {
     }
 
     @Test
-    fun `same start with a different type is a different activity`() = runTest {
+    fun `same start with a different type is the same activity`() = runTest {
         dao.insertAll(
             listOf(
                 sample(type = ActivityType.RUNNING).toEntity(),
-                sample(type = ActivityType.STRENGTH_TRAINING).toEntity(),
+                sample(type = ActivityType.RUNNING_TREADMILL).toEntity(),
             )
         )
 
-        assertEquals(2, dao.getInRange(augustStart, septemberStart).size)
+        assertEquals(1, dao.getInRange(augustStart, septemberStart).size)
     }
 
     @Test

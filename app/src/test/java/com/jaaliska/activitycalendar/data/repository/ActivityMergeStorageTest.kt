@@ -103,13 +103,13 @@ class ActivityMergeStorageTest {
     }
 
     @Test
-    fun `different kinds starting at the same moment stay two`() = runTest {
+    fun `one start time holds one activity whatever kinds are told for it`() = runTest {
         val strength = fromCsv.copy(type = ActivityType.STRENGTH_TRAINING)
         val yoga = fromCsv.copy(type = ActivityType.YOGA)
 
         repository.save(listOf(strength, yoga))
 
-        assertEquals(2, repository.getMonth(august).size)
+        assertEquals(1, repository.getMonth(august).size)
     }
 
     @Test
@@ -155,6 +155,53 @@ class ActivityMergeStorageTest {
         repository.save(listOf(fromHealthConnect))
 
         assertEquals(afterFirstMerge, repository.getMonth(august).single())
+    }
+
+    @Test
+    fun `an activity told again under another type stays one record with the new type`() =
+        runTest {
+            repository.save(listOf(fromCsv))
+
+            assertEquals(
+                0,
+                repository.save(listOf(fromHealthConnect.copy(type = ActivityType.RUNNING_TREADMILL))),
+            )
+
+            val stored = repository.getMonth(august).single()
+            assertEquals(ActivityType.RUNNING_TREADMILL, stored.type)
+            assertEquals("Warsaw Running", stored.title)
+        }
+
+    @Test
+    fun `a stored workout of no known type takes the type that arrives`() = runTest {
+        repository.save(listOf(fromHealthConnect.copy(type = ActivityType.UNKNOWN)))
+
+        repository.save(listOf(fromCsv))
+
+        assertEquals(ActivityType.RUNNING, repository.getMonth(august).single().type)
+    }
+
+    @Test
+    fun `the CSV does not change the type Health Connect gave`() = runTest {
+        repository.save(listOf(fromHealthConnect.copy(type = ActivityType.RUNNING_TREADMILL)))
+
+        repository.save(listOf(fromCsv))
+
+        assertEquals(ActivityType.RUNNING_TREADMILL, repository.getMonth(august).single().type)
+    }
+
+    @Test
+    fun `the mirror keeps an activity Health Connect now gives under another type`() = runTest {
+        repository.save(listOf(fromHealthConnect))
+
+        val removed = repository.deleteMissing(
+            source = ActivitySourceType.HEALTH_CONNECT,
+            from = start.minusDays(1),
+            toExclusive = start.plusDays(1),
+            kept = listOf(fromHealthConnect.copy(type = ActivityType.RUNNING_TREADMILL)),
+        )
+
+        assertEquals(0, removed)
     }
 
     private fun activity(
