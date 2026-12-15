@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "sports_cricket", Material Symbols, Apache 2.0. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="800"
+    android:viewportHeight="800">
+    <group
+        android:translateX="-80"
+        android:translateY="-80">
+        <path
+            android:fillColor="@android:color/white"
+            android:pathData="M600,568 L488,680q-12,12 -28,12t-28,-12L92,340q-12,-12 -12,-27t12,-27l112,-112q12,-12 29,-12t29,12l338,338q12,12 12,28t-12,28ZM744,880 L574,710l56,-56 170,170 -56,56ZM740,360q-58,0 -99,-41t-41,-99q0,-58 41,-99t99,-41q58,0 99,41t41,99q0,58 -41,99t-99,41Z"/>
+    </group>
+</vector>

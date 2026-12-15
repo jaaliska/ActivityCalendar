@@ -52,26 +52,67 @@ fun periodText(from: LocalDate, to: LocalDate): String {
 
 @PluralsRes
 private fun ActivityType.countRes(): Int = when (this) {
+    ActivityType.AMERICAN_FOOTBALL -> R.plurals.panel_count_american_football
+    ActivityType.AUSTRALIAN_FOOTBALL -> R.plurals.panel_count_australian_football
     ActivityType.BADMINTON -> R.plurals.panel_count_badminton
+    ActivityType.BASEBALL -> R.plurals.panel_count_baseball
     ActivityType.BASKETBALL -> R.plurals.panel_count_basketball
+    ActivityType.BOOT_CAMP -> R.plurals.panel_count_boot_camp
     ActivityType.BOXING -> R.plurals.panel_count_boxing
+    ActivityType.CALISTHENICS -> R.plurals.panel_count_calisthenics
+    ActivityType.CLIMBING -> R.plurals.panel_count_climbing
+    ActivityType.CRICKET -> R.plurals.panel_count_cricket
     ActivityType.CYCLING -> R.plurals.panel_count_cycling
+    ActivityType.CYCLING_STATIONARY -> R.plurals.panel_count_cycling_stationary
     ActivityType.DANCING -> R.plurals.panel_count_dancing
+    ActivityType.DIVING -> R.plurals.panel_count_diving
+    ActivityType.ELLIPTICAL -> R.plurals.panel_count_elliptical
+    ActivityType.EXERCISE_CLASS -> R.plurals.panel_count_exercise_class
+    ActivityType.FENCING -> R.plurals.panel_count_fencing
+    ActivityType.FRISBEE -> R.plurals.panel_count_frisbee
+    ActivityType.GOLF -> R.plurals.panel_count_golf
+    ActivityType.GUIDED_BREATHING -> R.plurals.panel_count_guided_breathing
+    ActivityType.GYMNASTICS -> R.plurals.panel_count_gymnastics
+    ActivityType.HANDBALL -> R.plurals.panel_count_handball
+    ActivityType.HIIT -> R.plurals.panel_count_hiit
     ActivityType.HIKING -> R.plurals.panel_count_hiking
+    ActivityType.ICE_HOCKEY -> R.plurals.panel_count_ice_hockey
+    ActivityType.ICE_SKATING -> R.plurals.panel_count_ice_skating
     ActivityType.MARTIAL_ARTS -> R.plurals.panel_count_martial_arts
+    ActivityType.PADDLING -> R.plurals.panel_count_paddling
+    ActivityType.PARAGLIDING -> R.plurals.panel_count_paragliding
+    ActivityType.PILATES -> R.plurals.panel_count_pilates
+    ActivityType.RACQUETBALL -> R.plurals.panel_count_racquetball
+    ActivityType.ROLLER_HOCKEY -> R.plurals.panel_count_roller_hockey
+    ActivityType.ROWING -> R.plurals.panel_count_rowing
+    ActivityType.ROWING_MACHINE -> R.plurals.panel_count_rowing_machine
+    ActivityType.RUGBY -> R.plurals.panel_count_rugby
     ActivityType.RUNNING -> R.plurals.panel_count_running
+    ActivityType.RUNNING_TREADMILL -> R.plurals.panel_count_running_treadmill
+    ActivityType.SAILING -> R.plurals.panel_count_sailing
+    ActivityType.SKATING -> R.plurals.panel_count_skating
     ActivityType.SKIING -> R.plurals.panel_count_skiing
     ActivityType.SNOWBOARDING -> R.plurals.panel_count_snowboarding
+    ActivityType.SNOWSHOEING -> R.plurals.panel_count_snowshoeing
     ActivityType.SOCCER -> R.plurals.panel_count_soccer
+    ActivityType.SOFTBALL -> R.plurals.panel_count_softball
+    ActivityType.SQUASH -> R.plurals.panel_count_squash
+    ActivityType.STAIR_CLIMBING -> R.plurals.panel_count_stair_climbing
+    ActivityType.STAIR_CLIMBING_MACHINE -> R.plurals.panel_count_stair_climbing_machine
     ActivityType.STRENGTH_TRAINING -> R.plurals.panel_count_strength_training
     ActivityType.STRETCHING -> R.plurals.panel_count_stretching
+    ActivityType.SURFING -> R.plurals.panel_count_surfing
     ActivityType.SWIMMING -> R.plurals.panel_count_swimming
+    ActivityType.SWIMMING_OPEN_WATER -> R.plurals.panel_count_swimming_open_water
     ActivityType.TABLE_TENNIS -> R.plurals.panel_count_table_tennis
     ActivityType.TENNIS -> R.plurals.panel_count_tennis
     ActivityType.VOLLEYBALL -> R.plurals.panel_count_volleyball
     ActivityType.WALKING -> R.plurals.panel_count_walking
+    ActivityType.WATER_POLO -> R.plurals.panel_count_water_polo
+    ActivityType.WEIGHTLIFTING -> R.plurals.panel_count_weightlifting
+    ActivityType.WHEELCHAIR -> R.plurals.panel_count_wheelchair
     ActivityType.YOGA -> R.plurals.panel_count_yoga
-    ActivityType.UNKNOWN -> R.plurals.panel_count_other
+    ActivityType.UNKNOWN -> R.plurals.panel_count_workout
 }
 
 private const val MINUTES_IN_HOUR = 60

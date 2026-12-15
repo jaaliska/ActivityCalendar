@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SVG Repo "play-frisbee", SVG Repo License. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="17.738"
+    android:viewportHeight="17.738">
+    <group
+        android:translateX="-0"
+        android:translateY="-0">
+        <path
+            android:fillColor="@android:color/white"
+            android:pathData="M17.015,15.658l-2.747,-2.395l-1.518,-2.277l0.172,-2.91l0.811,1.992c0.165,0.406 0.631,0.604 1.038,0.438s0.604,-0.631 0.438,-1.039l-1.818,-4.465c-1.089,-1.475 -2.866,-0.863 -2.919,-0.93L7.468,0.301C7.195,-0.043 6.959,-0.101 6.615,0.174C6.27,0.448 6.214,0.949 6.488,1.293L9.49,5.064c0.163,0.205 0.459,2.942 0.459,2.942L9.302,10.64c0,0 -0.243,1.922 -0.193,2.518c0.051,0.596 2.131,3.25 2.131,3.25c1.117,1.795 1.565,1.254 1.565,1.254s0.646,-0.205 0.151,-1l-2.124,-3.039l0.201,-2.527l1.855,2.701l2.354,1.904c0.655,0.584 0.967,0.904 1.411,0.777C17.439,16.178 17.015,15.658 17.015,15.658z"/>
+        <path
+            android:fillColor="@android:color/white"
+            android:pathData="M12.025,1.982m-1.822,0a1.822,1.822 0,1 1,3.644 0a1.822,1.822 0,1 1,-3.644 0"/>
+        <path
+            android:fillColor="@android:color/white"
+            android:pathData="M0.61,1.079a2.19,0.753 0,1 0,4.38 0a2.19,0.753 0,1 0,-4.38 0z"/>
+    </group>
+</vector>

@@ -9,11 +9,9 @@
 
 Файл          | Значок на SVG Repo | Страница                                            | Лицензия
 --------------|--------------------|-----------------------------------------------------|----------
-strength.svg  | weight-lifting     | https://www.svgrepo.com/svg/142650/weight-lifting     | CC0
-yoga.svg      | yoga-posture       | https://www.svgrepo.com/svg/113461/yoga-posture       | CC0
+weightlifting.svg | weight-lifting | https://www.svgrepo.com/svg/142650/weight-lifting | CC0
+breathing.svg     | yoga-posture   | https://www.svgrepo.com/svg/113461/yoga-posture   | CC0
 cycling.svg   | cycling            | https://www.svgrepo.com/svg/104554/cycling            | CC0
-other.svg     | своя отрисовка     | нарисована в проекте, точка на сетке 24               | своя, без
-              |                    |                                                       | обязательств
 running.svg   | running-1          | https://www.svgrepo.com/svg/482824/running-1          | PD
 walking.svg   | walking-1          | https://www.svgrepo.com/svg/482796/walking-1          | PD
 
@@ -22,7 +20,6 @@ walking.svg   | walking-1          | https://www.svgrepo.com/svg/482796/walking-
 badminton.svg     | badminton-player          | https://www.svgrepo.com/svg/127976/badminton-player           | CC0
 basketball.svg    | basketball-player-scoring | https://www.svgrepo.com/svg/9863/basketball-player-scoring    | CC0
 boxing.svg        | boxing-fighter            | https://www.svgrepo.com/svg/103667/boxing-fighter             | CC0
-dancing.svg       | dancing-motion            | https://www.svgrepo.com/svg/104998/dancing-motion             | CC0
 hiking.svg        | hiking                    | https://www.svgrepo.com/svg/488994/hiking                     | PD
 martial_arts.svg  | man-attacking             | https://www.svgrepo.com/svg/25017/man-attacking               | CC0
 skiing.svg        | skiing-man                | https://www.svgrepo.com/svg/89733/skiing-man                  | CC0
@@ -34,8 +31,54 @@ table_tennis.svg  | table-tennis              | https://www.svgrepo.com/svg/1404
 tennis.svg        | tennis-person-play-sport  | https://www.svgrepo.com/svg/308122/tennis-person-play-sport   | CC0
 volleyball.svg    | volleyball-player-motion  | https://www.svgrepo.com/svg/172286/volleyball-player-motion   | CC0
 
+Добавлено в 1.2.0. До 1.2.0 weightlifting.svg был strength.svg, breathing.svg — yoga.svg.
+Открытая вода, тренажёр-лестница, роликовый хоккей и коньки берут значок своего вида:
+swimming, stairs, hockey, skating.
+
+baseball.svg            | baseball-player-with-bat-ball-and-cap     | https://www.svgrepo.com/svg/69941/baseball-player-with-bat-ball-and-cap     | SVG Repo License
+bike_stationary.svg     | indoor-cycling                            | https://www.svgrepo.com/svg/538211/indoor-cycling                           | SVG Repo License
+bootcamp.svg            | training                                  | https://www.svgrepo.com/svg/269822/training                                 | SVG Repo License
+calisthenics.svg        | push-up                                   | https://www.svgrepo.com/svg/538213/push-up                                  | SVG Repo License
+climbing.svg            | climbing                                  | https://www.svgrepo.com/svg/124252/climbing                                 | SVG Repo License
+cricket.svg             | sports_cricket                            | https://fonts.google.com/icons?icon.query=sports_cricket                    | Apache 2.0
+dancing.svg             | jumping-dancer                            | https://www.svgrepo.com/svg/104274/jumping-dancer                           | SVG Repo License
+diving.svg              | scuba_diving                              | https://fonts.google.com/icons?icon.query=scuba_diving                      | Apache 2.0
+elliptical.svg          | elliptical                                | https://www.svgrepo.com/svg/538226/elliptical                               | SVG Repo License
+exercise_class.svg      | training                                  | https://www.svgrepo.com/svg/269824/training                                 | SVG Repo License
+fencing.svg             | fencing                                   | https://www.svgrepo.com/svg/141807/fencing                                  | SVG Repo License
+football_american.svg   | american-football-player-picking-the-ball | https://www.svgrepo.com/svg/5693/american-football-player-picking-the-ball  | SVG Repo License
+football_australian.svg | american-football-player-kicking-the-ball | https://www.svgrepo.com/svg/64523/american-football-player-kicking-the-ball | SVG Repo License
+frisbee.svg             | play-frisbee                              | https://www.svgrepo.com/svg/16844/play-frisbee                              | SVG Repo License
+golf.svg                | golf                                      | https://www.svgrepo.com/svg/538198/golf                                     | SVG Repo License
+gymnastics.svg          | gymnast                                   | https://www.svgrepo.com/svg/144213/gymnast                                  | SVG Repo License
+handball.svg            | handball                                  | https://www.svgrepo.com/svg/154755/handball                                 | SVG Repo License
+hiit.svg                | своя отрисовка                            | нарисована в проекте                                                        | своя, без обязательств
+hockey.svg              | ice-hockey                                | https://www.svgrepo.com/svg/538230/ice-hockey                               | SVG Repo License
+paddling.svg            | kayaking                                  | https://fonts.google.com/icons?icon.query=kayaking                          | Apache 2.0
+paragliding.svg         | paragliding                               | https://fonts.google.com/icons?icon.query=paragliding                       | Apache 2.0
+pilates.svg             | pilates                                   | https://www.svgrepo.com/svg/538221/pilates                                  | SVG Repo License
+racquetball.svg         | sports_tennis                             | https://fonts.google.com/icons?icon.query=sports_tennis                     | Apache 2.0
+rowing.svg              | rowing                                    | https://fonts.google.com/icons?icon.query=rowing                            | Apache 2.0
+rowing_machine.svg      | exercise                                  | https://www.svgrepo.com/svg/14886/exercise                                  | SVG Repo License
+rugby.svg               | man-playing-rugby                         | https://www.svgrepo.com/svg/18734/man-playing-rugby                         | SVG Repo License
+sailing.svg             | sailing                                   | https://fonts.google.com/icons?icon.query=sailing                           | Apache 2.0
+skating.svg             | ice-skating                               | https://www.svgrepo.com/svg/538206/ice-skating                              | SVG Repo License
+snowshoeing.svg         | snowshoeing                               | https://fonts.google.com/icons?icon.query=snowshoeing                       | Apache 2.0
+softball.svg            | baseball                                  | https://www.svgrepo.com/svg/141806/baseball                                 | SVG Repo License
+squash.svg              | squash                                    | https://www.svgrepo.com/svg/58621/squash                                    | SVG Repo License
+stairs.svg              | climbing-stairs                           | https://www.svgrepo.com/svg/538188/climbing-stairs                          | SVG Repo License
+strength.svg            | dumbbell                                  | https://www.svgrepo.com/svg/538189/dumbbell                                 | SVG Repo License
+surfing.svg             | surfing                                   | https://fonts.google.com/icons?icon.query=surfing                           | Apache 2.0
+treadmill.svg           | room-runner-1                             | https://www.svgrepo.com/svg/482782/room-runner-1                            | PD
+waterpolo.svg           | water-polo                                | https://www.svgrepo.com/svg/117983/water-polo                               | SVG Repo License
+wheelchair.svg          | accessible_forward                        | https://fonts.google.com/icons?icon.query=accessible_forward                | Apache 2.0
+workout.svg             | heart_plus                                | https://fonts.google.com/icons?icon.query=heart_plus                        | Apache 2.0
+yoga.svg                | fitness-pictogram-1                       | https://www.svgrepo.com/svg/482787/fitness-pictogram-1                      | PD
+
 Что делать с этими данными дальше:
 - CC0 и PD — ничего не требуется.
+- SVG Repo License — указание автора не требуется.
+- Apache 2.0 (Material Symbols) — текст лицензии лежит рядом, LICENSE-Apache-2.0.txt.
 - MIT — сохранить текст лицензии и имя автора в приложении или в репозитории.
 - CC Attribution — указать автора, ссылку на лицензию и факт изменения значка.
   Если такие в наборе есть, из этого файла собирается раздел о происхождении
