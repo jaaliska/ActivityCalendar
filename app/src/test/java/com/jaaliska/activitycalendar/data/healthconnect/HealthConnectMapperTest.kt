@@ -81,8 +81,8 @@ class HealthConnectMapperTest {
     }
 
     @Test
-    fun `an unsupported exercise type is stored as unknown rather than dropped`() {
-        val activity = session(exerciseType = ExerciseSessionRecord.EXERCISE_TYPE_SURFING)
+    fun `a generic workout is stored as unknown rather than dropped`() {
+        val activity = session(exerciseType = ExerciseSessionRecord.EXERCISE_TYPE_OTHER_WORKOUT)
             .toActivity(distanceMeters = 1200.0, deviceZone = WARSAW)
 
         assertEquals(ActivityType.UNKNOWN, activity.type)
@@ -117,4 +117,19 @@ class HealthConnectMapperTest {
     private companion object {
         val WARSAW: ZoneId = ZoneId.of("Europe/Warsaw")
     }
+
+    @Test
+    fun `every Health Connect type but the generic one has a domain type of its own`() {
+        val exerciseTypes = ExerciseSessionRecord::class.java.fields
+            .filter { it.name.startsWith("EXERCISE_TYPE_") && it.type == Int::class.javaPrimitiveType }
+            .associate { it.name to it.getInt(null) }
+            .filterKeys { it != "EXERCISE_TYPE_OTHER_WORKOUT" }
+
+        assertEquals("EXERCISE_TYPE_* of connect-client 1.1.0 but the generic one", 60, exerciseTypes.size)
+        val mapped = exerciseTypes.mapValues { (_, value) -> healthConnectActivityTypeOf(value) }
+
+        assertEquals(emptyMap<String, ActivityType>(), mapped.filterValues { it == ActivityType.UNKNOWN })
+        assertEquals(exerciseTypes.size, mapped.values.toSet().size)
+    }
+
 }

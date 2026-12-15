@@ -4,6 +4,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.jaaliska.activitycalendar.domain.healthconnect.HealthConnectSyncState
@@ -25,12 +26,20 @@ class DataStoreHealthConnectSyncState(
 
     override val permissionsAsked: Flow<Boolean> = dataStore.data.map { it[PERMISSIONS_ASKED] == true }
 
+    override val typeMappingVersion: Flow<Int> = dataStore.data.map { preferences ->
+        preferences[TYPE_MAPPING_VERSION] ?: FIRST_TYPE_MAPPING_VERSION
+    }
+
     override suspend fun record(changesToken: String, syncedAt: Instant, sawSessions: Boolean) {
         dataStore.edit { preferences ->
             preferences[CHANGES_TOKEN] = changesToken
             preferences[LAST_SYNC] = syncedAt.toEpochMilli()
             preferences[SEEN_ANY_SESSION] = sawSessions || preferences[SEEN_ANY_SESSION] == true
         }
+    }
+
+    override suspend fun recordTypeMappingVersion(version: Int) {
+        dataStore.edit { preferences -> preferences[TYPE_MAPPING_VERSION] = version }
     }
 
     override suspend fun recordPermissionsAsked() {
@@ -42,5 +51,9 @@ class DataStoreHealthConnectSyncState(
         val LAST_SYNC = longPreferencesKey("health_connect_last_sync")
         val SEEN_ANY_SESSION = booleanPreferencesKey("health_connect_seen_any_session")
         val PERMISSIONS_ASKED = booleanPreferencesKey("health_connect_permissions_asked")
+        val TYPE_MAPPING_VERSION = intPreferencesKey("health_connect_type_mapping_version")
+
+        /** The mapping every install had before the version was stored. */
+        const val FIRST_TYPE_MAPPING_VERSION = 1
     }
 }

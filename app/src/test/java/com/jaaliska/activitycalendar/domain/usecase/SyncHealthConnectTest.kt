@@ -131,6 +131,19 @@ class SyncHealthConnectTest {
     }
 
     @Test
+    fun `a history stored with an older type mapping is read again in full once`() = runTest {
+        source.sessions = listOf(healthConnectActivity("2026-08-12T19:00:00"))
+        syncHealthConnect()
+        syncState.recordTypeMappingVersion(FakeHealthConnectSource.TYPE_MAPPING_VERSION - 1)
+
+        syncHealthConnect()
+        syncHealthConnect()
+
+        assertEquals(2, source.fullReads)
+        assertEquals(1, source.changeReads)
+    }
+
+    @Test
     fun `a failed sync leaves the time of the last successful one alone`() = runTest {
         source.sessions = listOf(healthConnectActivity("2026-08-12T19:00:00"))
         syncHealthConnect()

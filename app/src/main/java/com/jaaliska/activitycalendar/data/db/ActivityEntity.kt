@@ -7,7 +7,7 @@ import androidx.room.PrimaryKey
 /** Stored form of an activity. */
 @Entity(
     tableName = "activities",
-    indices = [Index(value = ["startTimeLocal", "type"], unique = true)],
+    indices = [Index(value = ["startTimeLocal"], unique = true)],
 )
 data class ActivityEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,

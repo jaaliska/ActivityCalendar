@@ -8,7 +8,7 @@ WHAT YOU SEE
 • Tap a day to see its workouts: start time, duration and distance.
 • The last 7 days summed up by sport: how many sessions, how far, how long.
 • Swipe between months, or jump straight to any month and year. Today is one tap away.
-• 19 sports, from running, cycling and swimming to badminton, yoga and skiing, plus Other for everything else.
+• 60 sports, every one Health Connect knows, from running, cycling and swimming to badminton, yoga and skiing, plus Workout for everything else.
 • A dark theme that follows your phone, and four color schemes to choose from.
 
 WHERE THE WORKOUTS COME FROM

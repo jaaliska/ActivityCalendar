@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "scuba_diving", Material Symbols, Apache 2.0. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="880"
+    android:viewportHeight="880">
+    <group
+        android:translateX="-40"
+        android:translateY="-60">
+        <path
+            android:fillColor="@android:color/white"
+            android:pathData="M160,920 L96,872l114,-152 31,-178q3,-24 19,-42.5t41,-24.5l379,-115 80,-160 120,-120 40,40 -100,116 -60,184 -200,140 -234,74 -46,126L160,920ZM120,600q-33,0 -56.5,-23.5T40,520q0,-33 23.5,-56.5T120,440q33,0 56.5,23.5T200,520q0,33 -23.5,56.5T120,600ZM356,404q-24,7 -45.5,-5.5T282,362q-7,-24 5.5,-46t36.5,-28l182,-48 31,116 -181,48Z"/>
+    </group>
+</vector>

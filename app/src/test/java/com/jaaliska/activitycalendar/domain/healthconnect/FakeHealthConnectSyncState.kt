@@ -9,17 +9,23 @@ class FakeHealthConnectSyncState(
     lastSync: Instant? = null,
     seenAnySession: Boolean = false,
     permissionsAsked: Boolean = false,
+    typeMappingVersion: Int = FakeHealthConnectSource.TYPE_MAPPING_VERSION,
 ) : HealthConnectSyncState {
 
     override val changesToken: MutableStateFlow<String?> = MutableStateFlow(changesToken)
     override val lastSync: MutableStateFlow<Instant?> = MutableStateFlow(lastSync)
     override val seenAnySession: MutableStateFlow<Boolean> = MutableStateFlow(seenAnySession)
     override val permissionsAsked: MutableStateFlow<Boolean> = MutableStateFlow(permissionsAsked)
+    override val typeMappingVersion: MutableStateFlow<Int> = MutableStateFlow(typeMappingVersion)
 
     override suspend fun record(changesToken: String, syncedAt: Instant, sawSessions: Boolean) {
         this.changesToken.value = changesToken
         lastSync.value = syncedAt
         seenAnySession.value = sawSessions || seenAnySession.value
+    }
+
+    override suspend fun recordTypeMappingVersion(version: Int) {
+        typeMappingVersion.value = version
     }
 
     override suspend fun recordPermissionsAsked() {

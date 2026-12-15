@@ -33,6 +33,12 @@ interface HealthConnectSource : ActivitySource {
     /** Every permission the app asks for, in one dialog: the required ones and background reading. */
     val permissions: Set<String>
 
+    /**
+     * Version of the way Health Connect types map onto domain types. A history stored with an
+     * older version is read again in full.
+     */
+    val typeMappingVersion: Int
+
     /** Whether Health Connect can be read on this phone. */
     fun availability(): HealthConnectAvailability
 

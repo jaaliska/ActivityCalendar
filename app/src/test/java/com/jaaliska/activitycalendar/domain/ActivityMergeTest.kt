@@ -83,10 +83,39 @@ class ActivityMergeTest {
     }
 
     @Test
-    fun `two different activities cannot be merged`() {
+    fun `activities starting at different times cannot be merged`() {
         assertThrows(IllegalArgumentException::class.java) {
-            fromCsv.mergeWith(fromHealthConnect.copy(type = ActivityType.WALKING))
+            fromCsv.mergeWith(fromHealthConnect.copy(startTimeLocal = start.plusSeconds(1)))
         }
+    }
+
+    @Test
+    fun `the type comes from Health Connect whichever record arrives first`() {
+        val treadmill = fromHealthConnect.copy(type = ActivityType.RUNNING_TREADMILL)
+
+        assertEquals(ActivityType.RUNNING_TREADMILL, fromCsv.mergeWith(treadmill).type)
+        assertEquals(ActivityType.RUNNING_TREADMILL, treadmill.mergeWith(fromCsv).type)
+    }
+
+    @Test
+    fun `between two records of one source the later one wins`() {
+        val changed = fromHealthConnect.copy(
+            type = ActivityType.RUNNING_TREADMILL,
+            duration = Duration.ofMinutes(40),
+        )
+
+        val merged = fromHealthConnect.mergeWith(changed)
+
+        assertEquals(ActivityType.RUNNING_TREADMILL, merged.type)
+        assertEquals(Duration.ofMinutes(40), merged.duration)
+    }
+
+    @Test
+    fun `a workout of no known type takes the type of the other record`() {
+        val unknown = fromHealthConnect.copy(type = ActivityType.UNKNOWN)
+
+        assertEquals(ActivityType.RUNNING, unknown.mergeWith(fromCsv).type)
+        assertEquals(ActivityType.RUNNING, fromCsv.mergeWith(unknown).type)
     }
 
     @Test

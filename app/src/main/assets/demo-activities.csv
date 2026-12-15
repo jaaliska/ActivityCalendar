@@ -77,62 +77,102 @@ Badminton,2026-05-31 20:30:33,Badminton,--,01:02:31
 Yoga,2026-05-29 19:40:03,Evening Yoga,--,00:49:05
 Walking,2026-05-29 17:15:38,Easy Walk,3.87,01:18:29
 Skiing,2026-05-29 09:05:25,Ski Day,17.80,03:01:15
+Fencing,2026-05-28 19:31:10,Fencing,--,00:39:34
 Walking,2026-05-27 15:15:37,City Walk,3.08,00:37:42
 Strength Training,2026-05-26 19:45:26,Gym,--,00:49:14
+Ice Skating,2026-05-25 18:23:54,Ice Rink,3.90,00:38:01
 Strength Training,2026-05-24 17:00:24,Gym,--,00:44:38
 Badminton,2026-05-23 17:20:57,Badminton,--,01:10:20
+Inline Skating,2026-05-22 18:52:30,Skating,12.40,00:33:14
 Stretching,2026-05-21 20:45:25,Stretching,--,00:17:14
 Strength Training,2026-05-21 18:05:48,Strength Training,--,00:52:27
 Swimming,2026-05-20 13:20:21,Open Water Swim,1.53,00:41:48
+Water Polo,2026-05-19 07:18:14,Water Polo,--,00:34:29
 Stretching,2026-05-18 20:10:57,Stretching,--,00:26:45
 Yoga,2026-05-17 20:30:51,Evening Yoga,--,00:53:06
 Stretching,2026-05-16 21:10:06,Stretching,--,00:14:22
+Diving,2026-05-15 07:22:02,Dive,--,00:35:04
 Cycling,2026-05-14 15:00:54,Weekend Ride,31.75,01:18:46
+Sailing,2026-05-13 12:53:24,Sailing,11.60,00:56:56
 Yoga,2026-05-12 19:45:06,Evening Yoga,--,00:28:09
 Walking,2026-05-12 12:45:04,Weekend Walk,3.81,01:21:24
 Tennis,2026-05-11 17:05:45,Tennis,--,01:16:42
 Running,2026-05-10 06:40:34,Morning Run,5.68,00:58:32
+Surfing,2026-05-09 08:24:12,Surfing,--,00:56:47
 Strength Training,2026-05-08 18:15:44,Gym,--,00:57:44
 Walking,2026-05-08 14:15:56,Weekend Walk,4.31,00:39:34
 Running,2026-05-08 07:15:33,Easy Run,11.05,00:45:37
+Kayaking,2026-05-07 12:47:00,Kayak,7.30,00:49:12
 Running,2026-05-06 06:00:43,Easy Run,6.09,00:46:22
 Strength Training,2026-05-05 18:30:06,Strength Training,--,00:45:47
+Indoor Rowing,2026-05-04 19:29:47,Erg,5.00,00:30:11
 Kitesurfing,2026-05-03 11:45:26,Kitesurfing,8.65,01:20:24
+Ultimate Disc,2026-05-02 07:02:35,Ultimate,--,00:43:26
 Running,2026-05-01 08:00:34,Easy Run,9.24,00:39:12
+Australian Football,2026-04-30 08:18:44,Footy,--,00:49:54
 Table Tennis,2026-04-29 19:20:54,Table Tennis,--,00:44:19
 Strength Training,2026-04-28 19:45:33,Strength Training,--,00:56:14
+American Football,2026-04-27 07:00:37,Football,--,00:31:23
 Yoga,2026-04-26 19:10:33,Evening Yoga,--,00:53:12
 Strength Training,2026-04-26 18:15:51,Strength Training,--,00:41:49
 Soccer,2026-04-25 17:00:22,Football,--,01:14:21
+Rugby,2026-04-24 17:35:34,Rugby,--,00:58:43
 Soccer,2026-04-23 20:30:41,Football,--,01:04:25
 Swimming,2026-04-21 15:40:08,Open Water Swim,1.69,00:48:56
 Strength Training,2026-04-20 19:15:12,Strength Training,--,00:54:05
+Cricket,2026-04-19 18:01:58,Cricket,--,00:39:13
 Stretching,2026-04-18 20:00:40,Stretching,--,00:17:54
 Badminton,2026-04-18 19:00:41,Badminton,--,01:03:43
+Softball,2026-04-17 17:29:18,Softball,--,00:46:07
 Hiking,2026-04-16 10:45:20,Forest Hike,13.45,02:00:32
+Baseball,2026-04-15 18:44:44,Baseball,--,00:32:19
+Handball,2026-04-14 19:07:19,Handball,--,00:38:50
 Strength Training,2026-04-13 17:10:07,Gym,--,00:54:00
+Roller Hockey,2026-04-12 12:48:03,Roller Hockey,--,00:42:21
 Swimming,2026-04-11 12:40:14,Open Water Swim,2.26,00:54:55
+Hockey,2026-04-10 19:31:35,Ice Hockey,--,00:32:21
 Badminton,2026-04-09 20:20:09,Badminton,--,01:21:36
+Racquetball,2026-04-08 07:33:15,Racquetball,--,00:35:13
 Hiking,2026-04-07 09:45:01,Forest Hike,12.41,02:19:58
 Stretching,2026-04-06 21:30:24,Stretching,--,00:28:52
 Dancing,2026-04-06 17:40:37,Dance Class,--,00:50:35
 Stretching,2026-04-05 20:30:05,Stretching,--,00:31:50
+Squash,2026-04-04 08:30:22,Squash,--,00:58:33
+Snowshoeing,2026-04-03 07:23:10,Snowshoe Hike,6.80,00:55:16
 Stretching,2026-04-02 21:05:04,Stretching,--,00:29:19
 Boxing,2026-04-02 20:00:38,Boxing,--,01:03:19
+Wheelchair Push Walk,2026-04-01 17:55:52,Push,4.10,00:44:22
 Walking,2026-03-31 18:10:57,Evening Walk,3.55,01:02:24
+Paragliding,2026-03-30 18:36:26,Paragliding,--,00:32:19
 Running,2026-03-29 08:05:17,Easy Run,6.60,00:45:54
 Running,2026-03-28 06:40:16,Easy Run,10.18,00:52:30
 Stretching,2026-03-27 20:40:56,Stretching,--,00:30:34
+Golf,2026-03-26 17:49:09,Golf,--,00:41:56
 Yoga,2026-03-25 19:20:58,Evening Yoga,--,00:38:29
 Cycling,2026-03-25 10:10:37,Long Ride,31.42,01:57:33
 Stretching,2026-03-24 20:20:00,Stretching,--,00:26:32
 Strength Training,2026-03-24 17:40:54,Strength Training,--,00:59:44
+Rock Climbing,2026-03-23 18:03:11,Climbing Gym,--,00:50:00
 Running,2026-03-22 08:05:25,Morning Run,9.51,00:49:54
+Stair Stepper,2026-03-20 08:29:45,Stepper,--,00:34:16
 Running,2026-03-19 08:45:11,Easy Run,5.42,00:59:23
+Floor Climbing,2026-03-18 07:49:43,Stairs,--,00:46:05
 Yoga,2026-03-17 20:20:21,Evening Yoga,--,00:29:44
 Cycling,2026-03-17 13:40:26,Long Ride,27.16,01:04:24
+Elliptical,2026-03-16 12:58:47,Elliptical,--,00:55:59
 Strength Training,2026-03-15 17:15:32,Strength Training,--,00:47:07
+Breathwork,2026-03-14 18:09:06,Breathing,--,00:42:48
 Strength Training,2026-03-13 17:45:00,Gym,--,00:41:57
+Pilates,2026-03-12 18:41:14,Pilates,--,00:52:52
 Badminton,2026-03-11 17:15:38,Badminton,--,01:01:19
 Stretching,2026-03-10 21:00:38,Stretching,--,00:26:55
 Basketball,2026-03-10 20:45:40,Basketball,--,01:15:23
+Gymnastics,2026-03-09 17:16:08,Gymnastics,--,00:49:21
+Exercise Class,2026-03-08 12:00:54,Fitness Class,--,00:56:41
+Boot Camp,2026-03-07 17:47:03,Park Boot Camp,--,00:51:28
+HIIT,2026-03-06 19:05:39,HIIT,--,00:56:27
+Calisthenics,2026-03-05 07:46:58,Bar Workout,--,00:50:36
+Weightlifting,2026-03-04 17:11:15,Barbell Session,--,00:37:31
+Open Water Swimming,2026-03-03 18:21:16,Lake Swim,1.20,00:41:53
+Indoor Cycling,2026-03-02 08:04:04,Indoor Ride,18.40,00:38:52
+Treadmill Running,2026-03-01 19:30:44,Treadmill Run,6.20,00:38:18

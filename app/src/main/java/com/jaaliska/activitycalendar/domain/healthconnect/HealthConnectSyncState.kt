@@ -15,6 +15,9 @@ interface HealthConnectSyncState {
     /** Whether Health Connect has ever had a session to read. */
     val seenAnySession: Flow<Boolean>
 
+    /** Version of the type mapping the stored history was last read in full with. */
+    val typeMappingVersion: Flow<Int>
+
     /** Whether the system permission dialog has already been shown for this install. */
     val permissionsAsked: Flow<Boolean>
 
@@ -25,6 +28,9 @@ interface HealthConnectSyncState {
      * it stays true
      */
     suspend fun record(changesToken: String, syncedAt: Instant, sawSessions: Boolean)
+
+    /** Remembers the type mapping version a full read of the history has just used. */
+    suspend fun recordTypeMappingVersion(version: Int)
 
     /** Remembers that the system has shown its permission dialog. */
     suspend fun recordPermissionsAsked()
