@@ -125,6 +125,7 @@ class HealthConnectMapperTest {
             .associate { it.name to it.getInt(null) }
             .filterKeys { it != "EXERCISE_TYPE_OTHER_WORKOUT" }
 
+        assertEquals("EXERCISE_TYPE_* of connect-client 1.1.0 but the generic one", 60, exerciseTypes.size)
         val mapped = exerciseTypes.mapValues { (_, value) -> healthConnectActivityTypeOf(value) }
 
         assertEquals(emptyMap<String, ActivityType>(), mapped.filterValues { it == ActivityType.UNKNOWN })
