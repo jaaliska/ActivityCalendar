@@ -6,6 +6,8 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.jaaliska.activitycalendar.R
 import com.jaaliska.activitycalendar.domain.ActivityType
+import com.jaaliska.activitycalendar.domain.DistanceUnit
+import com.jaaliska.activitycalendar.ui.LocalDistanceUnit
 import com.jaaliska.activitycalendar.ui.UI_PERIOD_DAY
 import com.jaaliska.activitycalendar.ui.UI_PERIOD_DAY_OF_MONTH
 import java.time.Duration
@@ -32,12 +34,16 @@ fun durationText(duration: Duration): String {
     }
 }
 
-/** A distance the way the panel writes it: `10.6 km`. */
+/** A distance the way the panel writes it, in the chosen unit: `10.6 km`, `6.6 mi`. */
 @Composable
-fun distanceText(metres: Double): String = stringResource(
-    R.string.panel_distance_km,
-    String.format(Locale.ENGLISH, "%.1f", metres / METRES_IN_KM),
-)
+fun distanceText(metres: Double): String {
+    val unit = LocalDistanceUnit.current
+    val format = when (unit) {
+        DistanceUnit.KILOMETRES -> R.string.panel_distance_km
+        DistanceUnit.MILES -> R.string.panel_distance_mi
+    }
+    return stringResource(format, String.format(Locale.ENGLISH, "%.1f", unit.fromMetres(metres)))
+}
 
 /** The days a period covers: `Sep 1 – 7`, or `Sep 30 – Oct 6` when it crosses a month. */
 @Composable
@@ -116,4 +122,3 @@ private fun ActivityType.countRes(): Int = when (this) {
 }
 
 private const val MINUTES_IN_HOUR = 60
-private const val METRES_IN_KM = 1000

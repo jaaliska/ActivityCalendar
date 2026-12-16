@@ -4,9 +4,11 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import com.jaaliska.activitycalendar.data.healthconnect.HealthConnectSyncWorker
+import com.jaaliska.activitycalendar.ui.LocalDistanceUnit
 import com.jaaliska.activitycalendar.ui.navigation.AppNavHost
 import com.jaaliska.activitycalendar.ui.navigation.Destination
 import com.jaaliska.activitycalendar.ui.openPrivacyPolicy
@@ -35,8 +37,13 @@ class MainActivity : ComponentActivity() {
         }
         setContent {
             val scheme by container.colorScheme.collectAsState()
+            val distanceUnit by container.distanceUnit.collectAsState()
             ActivityCalendarTheme(scheme = scheme) {
-                AppNavHost(container, startDestination)
+                distanceUnit?.let { unit ->
+                    CompositionLocalProvider(LocalDistanceUnit provides unit) {
+                        AppNavHost(container, startDestination)
+                    }
+                }
             }
         }
     }

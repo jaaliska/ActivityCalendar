@@ -1,6 +1,7 @@
 package com.jaaliska.activitycalendar
 
 import android.content.Context
+import android.telephony.TelephonyManager
 import android.util.Log
 import androidx.room.Room
 import com.jaaliska.activitycalendar.data.csv.GarminCsvParser
@@ -14,9 +15,11 @@ import com.jaaliska.activitycalendar.data.settings.DataStoreHealthConnectSyncSta
 import com.jaaliska.activitycalendar.data.settings.DataStoreImportHistory
 import com.jaaliska.activitycalendar.data.settings.settingsDataStore
 import com.jaaliska.activitycalendar.data.settings.DataStoreAppearanceSettings
+import com.jaaliska.activitycalendar.data.settings.regionalDistanceUnit
 import com.jaaliska.activitycalendar.domain.ActivityRepository
 import com.jaaliska.activitycalendar.domain.AppearanceSettings
 import com.jaaliska.activitycalendar.domain.ColorSchemeChoice
+import com.jaaliska.activitycalendar.domain.DistanceUnit
 import com.jaaliska.activitycalendar.domain.DemoDataFile
 import com.jaaliska.activitycalendar.domain.ImportHistory
 import com.jaaliska.activitycalendar.domain.healthconnect.HealthConnectSource
@@ -30,6 +33,7 @@ import com.jaaliska.activitycalendar.domain.usecase.ObserveRecentSummary
 import com.jaaliska.activitycalendar.domain.usecase.SyncHealthConnect
 import com.jaaliska.activitycalendar.domain.usecase.SyncResult
 import com.jaaliska.activitycalendar.ui.file.FileSource
+import java.util.Locale
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -90,13 +94,19 @@ class AppContainer(context: Context) {
         syncState = healthConnectSyncState,
     )
 
+    private val telephony: TelephonyManager? = context.getSystemService(TelephonyManager::class.java)
+
     val appearanceSettings: AppearanceSettings =
-        DataStoreAppearanceSettings(context.settingsDataStore)
+        DataStoreAppearanceSettings(context.settingsDataStore, ::regionalUnit)
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     val colorScheme: StateFlow<ColorSchemeChoice> = appearanceSettings.colorScheme
         .stateIn(scope, SharingStarted.Eagerly, ColorSchemeChoice.BLUE)
+
+    /** The distance unit, null until it has been read from storage. */
+    val distanceUnit: StateFlow<DistanceUnit?> = appearanceSettings.distanceUnit
+        .stateIn(scope, SharingStarted.Eagerly, null)
 
     /**
      * Reads Health Connect once, right after the app has been opened. It runs here and not in
@@ -109,6 +119,9 @@ class AppContainer(context: Context) {
             if (result is SyncResult.Failed) Log.w(TAG, "sync on open failed", result.cause)
         }
     }
+
+    private fun regionalUnit(): DistanceUnit =
+        regionalDistanceUnit(telephony?.simCountryIso, Locale.getDefault())
 
     private companion object {
         const val DATABASE_NAME = "activity-calendar.db"

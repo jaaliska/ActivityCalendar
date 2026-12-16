@@ -13,6 +13,7 @@ import com.jaaliska.activitycalendar.data.source.FixtureActivitySource
 import com.jaaliska.activitycalendar.domain.ActivityRepository
 import com.jaaliska.activitycalendar.domain.ActivitySourceType
 import com.jaaliska.activitycalendar.domain.ColorSchemeChoice
+import com.jaaliska.activitycalendar.domain.DistanceUnit
 import com.jaaliska.activitycalendar.domain.FakeAppearanceSettings
 import com.jaaliska.activitycalendar.domain.FakeImportHistory
 import com.jaaliska.activitycalendar.domain.healthconnect.FakeHealthConnectSource
@@ -88,6 +89,24 @@ class SettingsViewModelTest {
         val state = viewModel().state.first { it.colorScheme != ColorSchemeChoice.BLUE }
 
         assertEquals(ColorSchemeChoice.CRIMSON, state.colorScheme)
+    }
+
+    @Test
+    fun `picked distance unit is remembered and shown`() = runTest(dispatcher) {
+        val viewModel = viewModel()
+
+        viewModel.selectDistanceUnit(DistanceUnit.MILES)
+
+        val state = viewModel.state.first { it.distanceUnit == DistanceUnit.MILES }
+        assertEquals(DistanceUnit.MILES, state.distanceUnit)
+        assertEquals(DistanceUnit.MILES, appearance.distanceUnit.value)
+    }
+
+    @Test
+    fun `screen opens on the unit in use before settings are read`() {
+        val state = viewModel(initialDistanceUnit = DistanceUnit.MILES).state.value
+
+        assertEquals(DistanceUnit.MILES, state.distanceUnit)
     }
 
     @Test
@@ -181,7 +200,10 @@ class SettingsViewModelTest {
         override fun displayName(uri: Uri): String = "history.csv"
     }
 
-    private fun viewModel(demoData: LoadDemoData = loadDemoData) = SettingsViewModel(
+    private fun viewModel(
+        demoData: LoadDemoData = loadDemoData,
+        initialDistanceUnit: DistanceUnit = DistanceUnit.KILOMETRES,
+    ) = SettingsViewModel(
         importHistory = FakeImportHistory(),
         repository = repository,
         appearanceSettings = appearance,
@@ -192,6 +214,7 @@ class SettingsViewModelTest {
         loadDemoData = demoData,
         exportActivities = ExportActivities(repository, GarminCsvWriter()),
         fileSource = exportTarget,
+        initialDistanceUnit = initialDistanceUnit,
         ioDispatcher = dispatcher,
     )
 }

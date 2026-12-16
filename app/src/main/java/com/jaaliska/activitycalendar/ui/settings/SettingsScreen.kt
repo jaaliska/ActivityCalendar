@@ -24,6 +24,9 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -51,6 +54,7 @@ import com.jaaliska.activitycalendar.R
 import com.jaaliska.activitycalendar.ui.UI_DATE
 import com.jaaliska.activitycalendar.ui.UI_FILE_DATE
 import com.jaaliska.activitycalendar.domain.ColorSchemeChoice
+import com.jaaliska.activitycalendar.domain.DistanceUnit
 import com.jaaliska.activitycalendar.domain.healthconnect.ConnectionStatus
 import com.jaaliska.activitycalendar.ui.components.DetailTopBar
 import com.jaaliska.activitycalendar.ui.components.DialogText
@@ -69,6 +73,7 @@ fun SettingsScreen(
     onImportClick: () -> Unit,
     onHealthConnectClick: () -> Unit,
     onColorSchemeClick: (ColorSchemeChoice) -> Unit,
+    onDistanceUnitClick: (DistanceUnit) -> Unit,
     onDemoLoadClick: () -> Unit,
     onDemoRemoveClick: () -> Unit,
     onExport: (Uri) -> Unit,
@@ -179,6 +184,14 @@ fun SettingsScreen(
                 subtitle = stringResource(schemeName(state.colorScheme)),
                 trailing = {
                     SchemeCircles(selected = state.colorScheme, onSelect = onColorSchemeClick)
+                },
+            )
+            RowDivider()
+            SettingsRow(
+                title = stringResource(R.string.settings_distance_unit_title),
+                subtitle = stringResource(unitName(state.distanceUnit)),
+                trailing = {
+                    UnitButtons(selected = state.distanceUnit, onSelect = onDistanceUnitClick)
                 },
             )
 
@@ -359,6 +372,39 @@ private fun schemeName(choice: ColorSchemeChoice): Int = when (choice) {
     ColorSchemeChoice.BLUE -> R.string.settings_color_scheme_blue
     ColorSchemeChoice.ORANGE -> R.string.settings_color_scheme_orange
     ColorSchemeChoice.GREEN -> R.string.settings_color_scheme_green
+}
+
+@Composable
+private fun UnitButtons(
+    selected: DistanceUnit,
+    onSelect: (DistanceUnit) -> Unit,
+) {
+    SingleChoiceSegmentedButtonRow {
+        DistanceUnit.entries.forEachIndexed { index, unit ->
+            val name = stringResource(unitName(unit))
+            SegmentedButton(
+                selected = unit == selected,
+                onClick = { onSelect(unit) },
+                shape = SegmentedButtonDefaults.itemShape(index, DistanceUnit.entries.size),
+                icon = {},
+                modifier = Modifier.semantics { contentDescription = name },
+            ) {
+                Text(stringResource(unitShortName(unit)))
+            }
+        }
+    }
+}
+
+@StringRes
+private fun unitName(unit: DistanceUnit): Int = when (unit) {
+    DistanceUnit.KILOMETRES -> R.string.settings_distance_unit_kilometres
+    DistanceUnit.MILES -> R.string.settings_distance_unit_miles
+}
+
+@StringRes
+private fun unitShortName(unit: DistanceUnit): Int = when (unit) {
+    DistanceUnit.KILOMETRES -> R.string.settings_distance_unit_kilometres_short
+    DistanceUnit.MILES -> R.string.settings_distance_unit_miles_short
 }
 
 @Composable
