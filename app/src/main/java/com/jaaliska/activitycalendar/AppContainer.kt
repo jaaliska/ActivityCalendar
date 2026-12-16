@@ -17,6 +17,7 @@ import com.jaaliska.activitycalendar.data.settings.DataStoreAppearanceSettings
 import com.jaaliska.activitycalendar.domain.ActivityRepository
 import com.jaaliska.activitycalendar.domain.AppearanceSettings
 import com.jaaliska.activitycalendar.domain.ColorSchemeChoice
+import com.jaaliska.activitycalendar.domain.DistanceUnit
 import com.jaaliska.activitycalendar.domain.DemoDataFile
 import com.jaaliska.activitycalendar.domain.ImportHistory
 import com.jaaliska.activitycalendar.domain.healthconnect.HealthConnectSource
@@ -30,6 +31,7 @@ import com.jaaliska.activitycalendar.domain.usecase.ObserveRecentSummary
 import com.jaaliska.activitycalendar.domain.usecase.SyncHealthConnect
 import com.jaaliska.activitycalendar.domain.usecase.SyncResult
 import com.jaaliska.activitycalendar.ui.file.FileSource
+import java.util.Locale
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -91,12 +93,15 @@ class AppContainer(context: Context) {
     )
 
     val appearanceSettings: AppearanceSettings =
-        DataStoreAppearanceSettings(context.settingsDataStore)
+        DataStoreAppearanceSettings(context.settingsDataStore, ::regionalUnit)
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     val colorScheme: StateFlow<ColorSchemeChoice> = appearanceSettings.colorScheme
         .stateIn(scope, SharingStarted.Eagerly, ColorSchemeChoice.BLUE)
+
+    val distanceUnit: StateFlow<DistanceUnit> = appearanceSettings.distanceUnit
+        .stateIn(scope, SharingStarted.Eagerly, regionalUnit())
 
     /**
      * Reads Health Connect once, right after the app has been opened. It runs here and not in
@@ -109,6 +114,8 @@ class AppContainer(context: Context) {
             if (result is SyncResult.Failed) Log.w(TAG, "sync on open failed", result.cause)
         }
     }
+
+    private fun regionalUnit(): DistanceUnit = DistanceUnit.forRegion(Locale.getDefault().country)
 
     private companion object {
         const val DATABASE_NAME = "activity-calendar.db"
