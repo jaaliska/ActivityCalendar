@@ -104,8 +104,9 @@ class AppContainer(context: Context) {
     val colorScheme: StateFlow<ColorSchemeChoice> = appearanceSettings.colorScheme
         .stateIn(scope, SharingStarted.Eagerly, ColorSchemeChoice.BLUE)
 
-    val distanceUnit: StateFlow<DistanceUnit> = appearanceSettings.distanceUnit
-        .stateIn(scope, SharingStarted.Eagerly, regionalUnit())
+    /** The distance unit, null until it has been read from storage. */
+    val distanceUnit: StateFlow<DistanceUnit?> = appearanceSettings.distanceUnit
+        .stateIn(scope, SharingStarted.Eagerly, null)
 
     /**
      * Reads Health Connect once, right after the app has been opened. It runs here and not in

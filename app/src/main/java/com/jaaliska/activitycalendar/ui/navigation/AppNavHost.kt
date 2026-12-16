@@ -9,6 +9,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.jaaliska.activitycalendar.AppContainer
+import com.jaaliska.activitycalendar.ui.LocalDistanceUnit
 import com.jaaliska.activitycalendar.ui.calendar.CalendarScreen
 import com.jaaliska.activitycalendar.ui.calendar.CalendarViewModel
 import com.jaaliska.activitycalendar.ui.csvimport.ImportScreen
@@ -67,6 +68,7 @@ fun AppNavHost(
             )
         }
         composable(Destination.SETTINGS.route) {
+            val distanceUnit = LocalDistanceUnit.current
             val settingsViewModel: SettingsViewModel = viewModel(
                 factory = viewModelFactoryOf {
                     SettingsViewModel(
@@ -77,7 +79,7 @@ fun AppNavHost(
                         loadDemoData = container.loadDemoData,
                         exportActivities = container.exportActivities,
                         fileSource = container.fileSource,
-                        initialDistanceUnit = container.distanceUnit.value,
+                        initialDistanceUnit = distanceUnit,
                     )
                 },
             )

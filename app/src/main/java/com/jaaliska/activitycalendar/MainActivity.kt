@@ -39,8 +39,10 @@ class MainActivity : ComponentActivity() {
             val scheme by container.colorScheme.collectAsState()
             val distanceUnit by container.distanceUnit.collectAsState()
             ActivityCalendarTheme(scheme = scheme) {
-                CompositionLocalProvider(LocalDistanceUnit provides distanceUnit) {
-                    AppNavHost(container, startDestination)
+                distanceUnit?.let { unit ->
+                    CompositionLocalProvider(LocalDistanceUnit provides unit) {
+                        AppNavHost(container, startDestination)
+                    }
                 }
             }
         }
