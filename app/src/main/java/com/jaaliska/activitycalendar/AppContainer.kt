@@ -1,6 +1,7 @@
 package com.jaaliska.activitycalendar
 
 import android.content.Context
+import android.telephony.TelephonyManager
 import android.util.Log
 import androidx.room.Room
 import com.jaaliska.activitycalendar.data.csv.GarminCsvParser
@@ -14,6 +15,7 @@ import com.jaaliska.activitycalendar.data.settings.DataStoreHealthConnectSyncSta
 import com.jaaliska.activitycalendar.data.settings.DataStoreImportHistory
 import com.jaaliska.activitycalendar.data.settings.settingsDataStore
 import com.jaaliska.activitycalendar.data.settings.DataStoreAppearanceSettings
+import com.jaaliska.activitycalendar.data.settings.regionalDistanceUnit
 import com.jaaliska.activitycalendar.domain.ActivityRepository
 import com.jaaliska.activitycalendar.domain.AppearanceSettings
 import com.jaaliska.activitycalendar.domain.ColorSchemeChoice
@@ -92,6 +94,8 @@ class AppContainer(context: Context) {
         syncState = healthConnectSyncState,
     )
 
+    private val telephony: TelephonyManager? = context.getSystemService(TelephonyManager::class.java)
+
     val appearanceSettings: AppearanceSettings =
         DataStoreAppearanceSettings(context.settingsDataStore, ::regionalUnit)
 
@@ -115,7 +119,8 @@ class AppContainer(context: Context) {
         }
     }
 
-    private fun regionalUnit(): DistanceUnit = DistanceUnit.forRegion(Locale.getDefault().country)
+    private fun regionalUnit(): DistanceUnit =
+        regionalDistanceUnit(telephony?.simCountryIso, Locale.getDefault())
 
     private companion object {
         const val DATABASE_NAME = "activity-calendar.db"
