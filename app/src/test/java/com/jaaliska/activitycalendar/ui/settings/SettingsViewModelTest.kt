@@ -103,6 +103,13 @@ class SettingsViewModelTest {
     }
 
     @Test
+    fun `screen opens on the unit in use before settings are read`() {
+        val state = viewModel(initialDistanceUnit = DistanceUnit.MILES).state.value
+
+        assertEquals(DistanceUnit.MILES, state.distanceUnit)
+    }
+
+    @Test
     fun `exporting writes every stored activity into the picked file`() = runTest(dispatcher) {
         val viewModel = viewModel()
         viewModel.loadDemo()
@@ -193,7 +200,10 @@ class SettingsViewModelTest {
         override fun displayName(uri: Uri): String = "history.csv"
     }
 
-    private fun viewModel(demoData: LoadDemoData = loadDemoData) = SettingsViewModel(
+    private fun viewModel(
+        demoData: LoadDemoData = loadDemoData,
+        initialDistanceUnit: DistanceUnit = DistanceUnit.KILOMETRES,
+    ) = SettingsViewModel(
         importHistory = FakeImportHistory(),
         repository = repository,
         appearanceSettings = appearance,
@@ -204,6 +214,7 @@ class SettingsViewModelTest {
         loadDemoData = demoData,
         exportActivities = ExportActivities(repository, GarminCsvWriter()),
         fileSource = exportTarget,
+        initialDistanceUnit = initialDistanceUnit,
         ioDispatcher = dispatcher,
     )
 }

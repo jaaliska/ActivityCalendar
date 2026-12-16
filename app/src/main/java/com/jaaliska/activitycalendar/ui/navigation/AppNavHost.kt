@@ -77,6 +77,7 @@ fun AppNavHost(
                         loadDemoData = container.loadDemoData,
                         exportActivities = container.exportActivities,
                         fileSource = container.fileSource,
+                        initialDistanceUnit = container.distanceUnit.value,
                     )
                 },
             )

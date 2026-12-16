@@ -33,6 +33,7 @@ class SettingsViewModel(
     private val loadDemoData: LoadDemoData,
     private val exportActivities: ExportActivities,
     private val fileSource: FileSource,
+    initialDistanceUnit: DistanceUnit = DistanceUnit.KILOMETRES,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) : ViewModel() {
 
@@ -54,7 +55,7 @@ class SettingsViewModel(
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS),
-            initialValue = SettingsUiState(),
+            initialValue = SettingsUiState(distanceUnit = initialDistanceUnit),
         )
 
     init {
