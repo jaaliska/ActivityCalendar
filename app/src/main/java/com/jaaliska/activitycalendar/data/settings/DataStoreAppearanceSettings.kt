@@ -8,10 +8,12 @@ import com.jaaliska.activitycalendar.domain.AppearanceSettings
 import com.jaaliska.activitycalendar.domain.ColorSchemeChoice
 import com.jaaliska.activitycalendar.domain.DistanceUnit
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.transform
 
 /**
- * @param regionalUnit the unit of the phone's region, asked each time nothing is stored
+ * @param regionalUnit the unit of the user's country, asked once, when no unit is stored yet
  */
 class DataStoreAppearanceSettings(
     private val dataStore: DataStore<Preferences>,
@@ -27,10 +29,16 @@ class DataStoreAppearanceSettings(
         dataStore.edit { preferences -> preferences[COLOR_SCHEME] = choice.name }
     }
 
-    override val distanceUnit: Flow<DistanceUnit> = dataStore.data.map { preferences ->
-        val stored = preferences[DISTANCE_UNIT]
-        DistanceUnit.entries.firstOrNull { it.name == stored } ?: regionalUnit()
-    }
+    override val distanceUnit: Flow<DistanceUnit> = dataStore.data.transform { preferences ->
+        val stored = DistanceUnit.entries.firstOrNull { it.name == preferences[DISTANCE_UNIT] }
+        if (stored != null) {
+            emit(stored)
+        } else {
+            val detected = regionalUnit()
+            dataStore.edit { if (it[DISTANCE_UNIT] == null) it[DISTANCE_UNIT] = detected.name }
+            emit(detected)
+        }
+    }.distinctUntilChanged()
 
     override suspend fun setDistanceUnit(unit: DistanceUnit) {
         dataStore.edit { preferences -> preferences[DISTANCE_UNIT] = unit.name }

@@ -11,7 +11,7 @@ interface AppearanceSettings {
     /** Remembers the scheme the user picked. */
     suspend fun setColorScheme(choice: ColorSchemeChoice)
 
-    /** The chosen distance unit; until one is picked, the unit of the phone's region. */
+    /** The distance unit: detected from the user's country on first read and stored, then the one the user picks. */
     val distanceUnit: Flow<DistanceUnit>
 
     /** Remembers the unit the user picked. */
