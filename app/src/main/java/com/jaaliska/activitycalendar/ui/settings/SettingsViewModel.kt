@@ -7,6 +7,7 @@ import com.jaaliska.activitycalendar.domain.ActivityRepository
 import com.jaaliska.activitycalendar.domain.ActivitySourceType
 import com.jaaliska.activitycalendar.domain.AppearanceSettings
 import com.jaaliska.activitycalendar.domain.ColorSchemeChoice
+import com.jaaliska.activitycalendar.domain.DistanceUnit
 import com.jaaliska.activitycalendar.domain.ImportHistory
 import com.jaaliska.activitycalendar.domain.healthconnect.ConnectionStatus
 import com.jaaliska.activitycalendar.ui.file.FileSource
@@ -44,11 +45,11 @@ class SettingsViewModel(
     val state: StateFlow<SettingsUiState> = combine(
         importHistory.lastImport,
         healthConnect,
-        appearanceSettings.colorScheme,
+        combine(appearanceSettings.colorScheme, appearanceSettings.distanceUnit, ::Pair),
         repository.observeCountFrom(ActivitySourceType.DEMO).catch { emit(0) },
         message,
-    ) { lastImport, connection, scheme, demo, message ->
-        SettingsUiState(lastImport, connection, scheme, demo, message)
+    ) { lastImport, connection, (scheme, unit), demo, message ->
+        SettingsUiState(lastImport, connection, scheme, unit, demo, message)
     }
         .stateIn(
             scope = viewModelScope,
@@ -67,6 +68,10 @@ class SettingsViewModel(
 
     fun selectColorScheme(choice: ColorSchemeChoice) {
         viewModelScope.launch { appearanceSettings.setColorScheme(choice) }
+    }
+
+    fun selectDistanceUnit(unit: DistanceUnit) {
+        viewModelScope.launch { appearanceSettings.setDistanceUnit(unit) }
     }
 
     /** Writes the whole history into the file the picker created. */

@@ -93,6 +93,7 @@
     <string name="panel_column_time">Time</string>
     <string name="panel_nothing_recent">No workouts in the last 7 days</string>
     <string name="panel_distance_km">%1$s\u00A0km</string>
+    <string name="panel_distance_mi">%1$s\u00A0mi</string>
     <string name="panel_duration_minutes">%1$d\u00A0min</string>
     <string name="panel_duration_hours">%1$d\u00A0h\u00A0%2$02d\u00A0min</string>
 
@@ -383,6 +384,11 @@
     </plurals>
     <string name="settings_export_failed">Export failed, the file was not written</string>
     <string name="demo_failed">Demo data could not be loaded</string>
+    <string name="settings_distance_unit_title">Distance units</string>
+    <string name="settings_distance_unit_kilometres">Kilometers</string>
+    <string name="settings_distance_unit_miles">Miles</string>
+    <string name="settings_distance_unit_kilometres_short">km</string>
+    <string name="settings_distance_unit_miles_short">mi</string>
     <string name="settings_color_scheme_title">Color scheme</string>
     <string name="settings_color_scheme_crimson">Crimson</string>
     <string name="settings_color_scheme_blue">Blue</string>

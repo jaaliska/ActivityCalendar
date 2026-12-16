@@ -88,6 +88,7 @@ fun AppNavHost(
                 onImportClick = { navController.navigate(Destination.IMPORT.route) },
                 onHealthConnectClick = { navController.navigate(Destination.HEALTH_CONNECT.route) },
                 onColorSchemeClick = settingsViewModel::selectColorScheme,
+                onDistanceUnitClick = settingsViewModel::selectDistanceUnit,
                 onDemoLoadClick = settingsViewModel::loadDemo,
                 onDemoRemoveClick = settingsViewModel::removeDemo,
                 onExport = settingsViewModel::export,

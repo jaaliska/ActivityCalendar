@@ -1,6 +1,7 @@
 package com.jaaliska.activitycalendar.ui.settings
 
 import com.jaaliska.activitycalendar.domain.ColorSchemeChoice
+import com.jaaliska.activitycalendar.domain.DistanceUnit
 import com.jaaliska.activitycalendar.domain.healthconnect.ConnectionStatus
 import java.time.LocalDate
 
@@ -24,6 +25,7 @@ data class SettingsUiState(
     val lastImport: LocalDate? = null,
     val healthConnect: ConnectionStatus = ConnectionStatus.NeverConnected,
     val colorScheme: ColorSchemeChoice = ColorSchemeChoice.BLUE,
+    val distanceUnit: DistanceUnit = DistanceUnit.KILOMETRES,
     val demoActivities: Int = 0,
     val message: SettingsMessage? = null,
 )
