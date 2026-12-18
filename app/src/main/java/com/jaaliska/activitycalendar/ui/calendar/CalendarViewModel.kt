@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.jaaliska.activitycalendar.domain.Activity
 import com.jaaliska.activitycalendar.domain.ActivityRepository
 import com.jaaliska.activitycalendar.domain.healthconnect.ConnectionStatus
+import com.jaaliska.activitycalendar.domain.healthconnect.HealthConnectSyncState
 import com.jaaliska.activitycalendar.domain.usecase.CalendarWindow
 import com.jaaliska.activitycalendar.domain.usecase.DayActivities
 import com.jaaliska.activitycalendar.domain.usecase.GetHealthConnectStatus
@@ -25,6 +26,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
@@ -51,6 +53,7 @@ class CalendarViewModel(
     private val getHealthConnectStatus: GetHealthConnectStatus,
     private val loadDemoData: LoadDemoData,
     private val syncHealthConnect: SyncHealthConnect,
+    private val syncState: HealthConnectSyncState,
     private val clock: Clock = DeviceClock,
 ) : ViewModel() {
 
@@ -100,8 +103,17 @@ class CalendarViewModel(
     /** Asks again whether synchronisation still works: permissions change outside the app. */
     fun refreshSyncStatus() {
         viewModelScope.launch {
-            val stopped = getHealthConnectStatus() == ConnectionStatus.Stopped
+            val stopped = getHealthConnectStatus() == ConnectionStatus.Stopped &&
+                !syncState.stoppedNoticeClosed.first()
             notices.update { it.copy(syncStopped = stopped) }
+        }
+    }
+
+    /** Hides the "sync stopped" banner until synchronisation has worked and stopped again. */
+    fun closeSyncBanner() {
+        viewModelScope.launch {
+            syncState.recordStoppedNoticeClosed()
+            notices.update { it.copy(syncStopped = false) }
         }
     }
 

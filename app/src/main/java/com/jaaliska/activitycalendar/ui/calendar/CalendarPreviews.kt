@@ -94,6 +94,7 @@ private fun LandscapePreview() {
             onRetry = {},
             onRefresh = {},
             onSyncResultShown = {},
+            onSyncBannerClose = {},
             onScreenResumed = {},
             keepTodayCurrent = {},
         )

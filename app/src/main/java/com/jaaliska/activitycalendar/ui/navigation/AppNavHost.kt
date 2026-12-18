@@ -43,6 +43,7 @@ fun AppNavHost(
                         getHealthConnectStatus = container.getHealthConnectStatus,
                         loadDemoData = container.loadDemoData,
                         syncHealthConnect = container.syncHealthConnect,
+                        syncState = container.healthConnectSyncState,
                     )
                 },
             )
@@ -62,6 +63,7 @@ fun AppNavHost(
                 onRetry = calendarViewModel::retry,
                 onRefresh = calendarViewModel::sync,
                 onSyncResultShown = calendarViewModel::syncResultShown,
+                onSyncBannerClose = calendarViewModel::closeSyncBanner,
                 onScreenResumed = calendarViewModel::refreshSyncStatus,
                 keepTodayCurrent = calendarViewModel::keepTodayCurrent,
             )

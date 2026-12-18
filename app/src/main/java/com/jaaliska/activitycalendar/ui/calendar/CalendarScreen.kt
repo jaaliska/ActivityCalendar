@@ -92,6 +92,7 @@ fun CalendarScreen(
     onRetry: () -> Unit,
     onRefresh: () -> Unit,
     onSyncResultShown: () -> Unit,
+    onSyncBannerClose: () -> Unit,
     onScreenResumed: () -> Unit,
     keepTodayCurrent: suspend () -> Unit,
     modifier: Modifier = Modifier,
@@ -161,7 +162,10 @@ fun CalendarScreen(
                     .heightIn(min = maxHeight),
             ) {
                 if (state.syncStopped) {
-                    SyncStoppedBanner(onFixClick = onHealthConnectClick)
+                    SyncStoppedBanner(
+                        onFixClick = onHealthConnectClick,
+                        onCloseClick = onSyncBannerClose,
+                    )
                 }
 
                 when (content) {
@@ -410,8 +414,8 @@ private fun MonthName(month: YearMonth) {
 
 /** Above the month while Health Connect has stopped filling it: what happened, and where to fix it. */
 @Composable
-private fun SyncStoppedBanner(onFixClick: () -> Unit) {
-    Banner(icon = R.drawable.ic_sync_disabled, onClick = onFixClick) {
+private fun SyncStoppedBanner(onFixClick: () -> Unit, onCloseClick: () -> Unit) {
+    Banner(icon = R.drawable.ic_sync_disabled, onClick = onFixClick, onClose = onCloseClick) {
         TextWithTrailing(
             modifier = Modifier.weight(1f),
             text = {
@@ -451,11 +455,15 @@ private fun HistoryStart(start: LocalDate, onImportClick: () -> Unit) {
     }
 }
 
-/** The plaque the calendar says things with: an icon, the message and a way to act on it. */
+/**
+ * The plaque the calendar says things with: an icon, the message and a way to act on it.
+ * With [onClose] it also gets a button that dismisses it.
+ */
 @Composable
 private fun Banner(
     @DrawableRes icon: Int,
     onClick: () -> Unit,
+    onClose: (() -> Unit)? = null,
     content: @Composable RowScope.() -> Unit,
 ) {
     Row(
@@ -465,7 +473,13 @@ private fun Banner(
             .clip(BANNER_SHAPE)
             .background(MaterialTheme.colorScheme.primaryContainer)
             .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            // The close button brings its own space around the cross.
+            .padding(
+                start = 16.dp,
+                end = if (onClose == null) 16.dp else 4.dp,
+                top = if (onClose == null) 12.dp else 4.dp,
+                bottom = if (onClose == null) 12.dp else 4.dp,
+            ),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -476,6 +490,16 @@ private fun Banner(
             modifier = Modifier.size(20.dp),
         )
         content()
+        if (onClose != null) {
+            IconButton(onClick = onClose) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_close),
+                    contentDescription = stringResource(R.string.action_close),
+                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
+        }
     }
 }
 

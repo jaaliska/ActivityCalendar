@@ -406,8 +406,9 @@ class CalendarViewModelTest {
         demoData: LoadDemoData = demoDataOn(repository),
         source: FakeHealthConnectSource = FakeHealthConnectSource(requiredPermissionsGranted = false),
         status: GetHealthConnectStatus = neverConnected,
+        syncState: FakeHealthConnectSyncState = FakeHealthConnectSyncState(),
     ): CalendarViewModel {
-        val viewModel = viewModelOn(repository, demoData, clock, source, status)
+        val viewModel = viewModelOn(repository, demoData, clock, source, status, syncState)
         backgroundScope.launch { viewModel.state.collect {} }
         advanceUntilIdle()
         return viewModel
@@ -452,6 +453,49 @@ class CalendarViewModelTest {
 
         assertTrue(viewModel.state.value.syncStopped)
     }
+
+    @Test
+    fun `a closed banner stays closed while synchronisation is stopped`() = runTest(dispatcher) {
+        val syncState = FakeHealthConnectSyncState(lastSync = Instant.EPOCH)
+        val status = GetHealthConnectStatus(
+            source = FakeHealthConnectSource(requiredPermissionsGranted = false),
+            syncState = syncState,
+        )
+        val viewModel = running(FakeRepository(), status = status, syncState = syncState)
+
+        viewModel.closeSyncBanner()
+        runCurrent()
+        assertFalse(viewModel.state.value.syncStopped)
+
+        viewModel.refreshSyncStatus()
+        runCurrent()
+        assertFalse(viewModel.state.value.syncStopped)
+
+        // The next app start.
+        val restarted = running(FakeRepository(), status = status, syncState = syncState)
+        assertFalse(restarted.state.value.syncStopped)
+    }
+
+    @Test
+    fun `the banner is back when synchronisation stops again after working`() =
+        runTest(dispatcher) {
+            val syncState = FakeHealthConnectSyncState(lastSync = Instant.EPOCH)
+            val source = FakeHealthConnectSource(requiredPermissionsGranted = false)
+            val viewModel = running(
+                FakeRepository(),
+                status = GetHealthConnectStatus(source, syncState),
+                syncState = syncState,
+            )
+            viewModel.closeSyncBanner()
+            runCurrent()
+
+            // Reconnected and read, then cut off again.
+            syncState.record("token", Instant.EPOCH, sawSessions = false)
+            viewModel.refreshSyncStatus()
+            runCurrent()
+
+            assertTrue(viewModel.state.value.syncStopped)
+        }
 
     @Test
     fun `pulling down reads Health Connect and reports the outcome`() = runTest(dispatcher) {
@@ -515,13 +559,15 @@ class CalendarViewModelTest {
         clock: Clock = this.clock,
         source: FakeHealthConnectSource = FakeHealthConnectSource(requiredPermissionsGranted = false),
         status: GetHealthConnectStatus = neverConnected,
+        syncState: FakeHealthConnectSyncState = FakeHealthConnectSyncState(),
     ) = CalendarViewModel(
         observeCalendarMonths = ObserveCalendarMonths(repository),
         observeRecentSummary = ObserveRecentSummary(repository),
         repository = repository,
         getHealthConnectStatus = status,
         loadDemoData = demoData,
-        syncHealthConnect = SyncHealthConnect(source, repository, FakeHealthConnectSyncState(), clock),
+        syncHealthConnect = SyncHealthConnect(source, repository, syncState, clock),
+        syncState = syncState,
         clock = clock,
     )
 
