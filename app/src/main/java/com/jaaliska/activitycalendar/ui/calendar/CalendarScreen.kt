@@ -150,7 +150,6 @@ fun CalendarScreen(
                 .pullToRefresh(
                     isRefreshing = refreshing,
                     state = pullState,
-                    // The first launch screen has its own ways to get data.
                     enabled = state != CalendarUiState.NoData,
                     onRefresh = onRefresh,
                 ),

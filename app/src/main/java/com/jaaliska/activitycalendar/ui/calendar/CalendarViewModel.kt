@@ -105,7 +105,6 @@ class CalendarViewModel(
         _refreshing.value = true
         _syncResult.value = null
         viewModelScope.launch {
-            // Waits for both: a quick read still leaves the indicator long enough to be seen.
             val result = coroutineScope {
                 launch { delay(MIN_REFRESH_MILLIS) }
                 syncHealthConnect()
