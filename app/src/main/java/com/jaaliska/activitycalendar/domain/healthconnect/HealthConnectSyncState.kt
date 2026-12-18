@@ -21,8 +21,11 @@ interface HealthConnectSyncState {
     /** Whether the system permission dialog has already been shown for this install. */
     val permissionsAsked: Flow<Boolean>
 
+    /** Whether the user has closed the "sync stopped" banner since the last successful run. */
+    val stoppedNoticeClosed: Flow<Boolean>
+
     /**
-     * Remembers a successful synchronisation.
+     * Remembers a successful synchronisation, and forgets that the banner was closed.
      *
      * @param sawSessions whether this synchronisation read at least one session; once true,
      * it stays true
@@ -31,6 +34,9 @@ interface HealthConnectSyncState {
 
     /** Remembers the type mapping version a full read of the history has just used. */
     suspend fun recordTypeMappingVersion(version: Int)
+
+    /** Remembers that the user has closed the "sync stopped" banner. */
+    suspend fun recordStoppedNoticeClosed()
 
     /** Remembers that the system has shown its permission dialog. */
     suspend fun recordPermissionsAsked()

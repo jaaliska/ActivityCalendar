@@ -12,7 +12,8 @@ import java.time.YearMonth
  * What the calendar screen shows.
  *
  * @property content what takes up the screen below the top bar
- * @property syncStopped Health Connect used to fill the calendar and no longer does
+ * @property syncStopped Health Connect used to fill the calendar and no longer does, and the user
+ * has not closed the banner saying so
  * @property sync the synchronisation started by pulling the calendar down
  * @property demoFailed the sample activities could not be stored, until the screen has said so
  */

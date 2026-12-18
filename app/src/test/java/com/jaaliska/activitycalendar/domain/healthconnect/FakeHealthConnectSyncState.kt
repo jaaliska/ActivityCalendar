@@ -18,14 +18,21 @@ class FakeHealthConnectSyncState(
     override val permissionsAsked: MutableStateFlow<Boolean> = MutableStateFlow(permissionsAsked)
     override val typeMappingVersion: MutableStateFlow<Int> = MutableStateFlow(typeMappingVersion)
 
+    override val stoppedNoticeClosed = MutableStateFlow(false)
+
     override suspend fun record(changesToken: String, syncedAt: Instant, sawSessions: Boolean) {
         this.changesToken.value = changesToken
         lastSync.value = syncedAt
         seenAnySession.value = sawSessions || seenAnySession.value
+        stoppedNoticeClosed.value = false
     }
 
     override suspend fun recordTypeMappingVersion(version: Int) {
         typeMappingVersion.value = version
+    }
+
+    override suspend fun recordStoppedNoticeClosed() {
+        stoppedNoticeClosed.value = true
     }
 
     override suspend fun recordPermissionsAsked() {

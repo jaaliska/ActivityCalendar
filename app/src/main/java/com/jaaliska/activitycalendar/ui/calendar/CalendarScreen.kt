@@ -28,6 +28,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -35,6 +36,7 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshState
 import androidx.compose.material3.pulltorefresh.pullToRefresh
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
+import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -56,7 +58,10 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
@@ -92,6 +97,7 @@ fun CalendarScreen(
     onRetry: () -> Unit,
     onRefresh: () -> Unit,
     onSyncResultShown: () -> Unit,
+    onSyncBannerClose: () -> Unit,
     onScreenResumed: () -> Unit,
     keepTodayCurrent: suspend () -> Unit,
     modifier: Modifier = Modifier,
@@ -161,7 +167,10 @@ fun CalendarScreen(
                     .heightIn(min = maxHeight),
             ) {
                 if (state.syncStopped) {
-                    SyncStoppedBanner(onFixClick = onHealthConnectClick)
+                    SyncStoppedBanner(
+                        onFixClick = onHealthConnectClick,
+                        onClose = onSyncBannerClose,
+                    )
                 }
 
                 when (content) {
@@ -408,27 +417,49 @@ private fun MonthName(month: YearMonth) {
     }
 }
 
-/** Above the month while Health Connect has stopped filling it: what happened, and where to fix it. */
+/**
+ * Above the month while Health Connect has stopped filling it: what happened, and where to fix it.
+ * Swiping it away to either side calls [onClose].
+ */
 @Composable
-private fun SyncStoppedBanner(onFixClick: () -> Unit) {
-    Banner(icon = R.drawable.ic_sync_disabled, onClick = onFixClick) {
-        TextWithTrailing(
-            modifier = Modifier.weight(1f),
-            text = {
-                Text(
-                    text = stringResource(R.string.calendar_sync_banner),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+private fun SyncStoppedBanner(onFixClick: () -> Unit, onClose: () -> Unit) {
+    val closeLabel = stringResource(R.string.action_close)
+    SwipeToDismissBox(
+        state = rememberSwipeToDismissBoxState(positionalThreshold = { width -> width / 2 }),
+        backgroundContent = {},
+        onDismiss = { onClose() },
+    ) {
+        Banner(
+            icon = R.drawable.ic_sync_disabled,
+            onClick = onFixClick,
+            // A screen reader cannot swipe the banner, so it gets the same as an action.
+            modifier = Modifier.semantics {
+                customActions = listOf(
+                    CustomAccessibilityAction(closeLabel) {
+                        onClose()
+                        true
+                    },
                 )
             },
-            trailing = {
-                Text(
-                    text = stringResource(R.string.calendar_sync_banner_action),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary,
-                )
-            },
-        )
+        ) {
+            TextWithTrailing(
+                modifier = Modifier.weight(1f),
+                text = {
+                    Text(
+                        text = stringResource(R.string.calendar_sync_banner),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    )
+                },
+                trailing = {
+                    Text(
+                        text = stringResource(R.string.calendar_sync_banner_action),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                },
+            )
+        }
     }
 }
 
@@ -456,10 +487,11 @@ private fun HistoryStart(start: LocalDate, onImportClick: () -> Unit) {
 private fun Banner(
     @DrawableRes icon: Int,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
     content: @Composable RowScope.() -> Unit,
 ) {
     Row(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 8.dp)
             .clip(BANNER_SHAPE)
