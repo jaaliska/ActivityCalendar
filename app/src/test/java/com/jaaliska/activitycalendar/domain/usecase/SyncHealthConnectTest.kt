@@ -14,6 +14,8 @@ import com.jaaliska.activitycalendar.domain.healthconnect.FakeHealthConnectSourc
 import com.jaaliska.activitycalendar.domain.healthconnect.HealthConnectSyncState
 import com.jaaliska.activitycalendar.domain.healthconnect.healthConnectActivity
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.async
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.first
@@ -92,6 +94,18 @@ class SyncHealthConnectTest {
         source.permissionFailure = IOException("Health Connect is gone")
 
         assertTrue(syncHealthConnect() is SyncResult.Failed)
+    }
+
+    @Test
+    fun `a sync that waited for another one counts what that one brought`() = runTest {
+        source.sessions = listOf(healthConnectActivity("2026-08-12T19:00:00"))
+
+        val first = async(start = CoroutineStart.UNDISPATCHED) { syncHealthConnect() }
+        val second = async(start = CoroutineStart.UNDISPATCHED) { syncHealthConnect() }
+
+        assertEquals(SyncResult.Synced(added = 1), first.await())
+        assertEquals(SyncResult.Synced(added = 1), second.await())
+        assertEquals(SyncResult.Synced(added = 0), syncHealthConnect())
     }
 
     @Test

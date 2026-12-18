@@ -47,13 +47,35 @@ class SyncHealthConnect(
 
     private val mutex = Mutex()
 
+    /** Everything the successful runs so far have added and removed. */
+    @Volatile
+    private var total = SyncResult.Synced(added = 0)
+
     /**
      * Stores the sessions Health Connect has and drops the ones it no longer has. Within
      * [SyncScope.CHANGES] the first synchronisation reads the whole history, later ones only
      * what changed since, unless the history was stored with an older type mapping. A call made
-     * while another synchronisation runs waits for it instead of reading in parallel.
+     * while another synchronisation runs waits for it instead of reading in parallel, and its
+     * counts include what that one added and removed.
      */
-    suspend operator fun invoke(scope: SyncScope = SyncScope.CHANGES): SyncResult = mutex.withLock {
+    suspend operator fun invoke(scope: SyncScope = SyncScope.CHANGES): SyncResult {
+        val before = total
+        return mutex.withLock {
+            when (val result = run(scope)) {
+                is SyncResult.Synced -> {
+                    total = SyncResult.Synced(
+                        added = total.added + result.added,
+                        removed = total.removed + result.removed,
+                    )
+                    SyncResult.Synced(total.added - before.added, total.removed - before.removed)
+                }
+
+                else -> result
+            }
+        }
+    }
+
+    private suspend fun run(scope: SyncScope): SyncResult =
         runCatching {
             when {
                 !source.hasRequiredPermissions() -> SyncResult.NotConnected
@@ -64,7 +86,6 @@ class SyncHealthConnect(
             onSuccess = { it },
             onFailure = { SyncResult.Failed(it) },
         )
-    }
 
     private suspend fun syncChanges(): SyncResult.Synced {
         val token = syncState.changesToken.first()
