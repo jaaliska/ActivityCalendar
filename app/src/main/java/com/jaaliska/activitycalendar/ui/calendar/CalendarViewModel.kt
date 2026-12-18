@@ -22,7 +22,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -33,6 +32,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.scan
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.Clock
 import java.time.Duration
@@ -63,37 +63,14 @@ class CalendarViewModel(
 
     private val selectedDay = MutableStateFlow<LocalDate?>(null)
 
-    val state: StateFlow<CalendarUiState> = combine(
-        reads().scan(CalendarUiState.Calendar(today.value) as CalendarUiState, ::merge),
-        selections(),
-        recentSummaries(),
-        ::withPanel,
-    )
+    private val notices = MutableStateFlow(Notices())
+
+    val state: StateFlow<CalendarUiState> = combine(content(), notices, ::uiState)
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS),
-            initialValue = CalendarUiState.Calendar(today.value),
+            initialValue = uiState(CalendarContent.Calendar(today.value), Notices()),
         )
-
-    private val _demoFailed = MutableStateFlow(false)
-
-    /** The sample activities could not be stored; the screen says so and forgets it. */
-    val demoFailed: StateFlow<Boolean> = _demoFailed.asStateFlow()
-
-    private val _syncStopped = MutableStateFlow(false)
-
-    /** Health Connect used to fill the calendar and no longer does; the screen says so on top. */
-    val syncStopped: StateFlow<Boolean> = _syncStopped.asStateFlow()
-
-    private val _refreshing = MutableStateFlow(false)
-
-    /** A synchronisation started by pulling the calendar down is running. */
-    val refreshing: StateFlow<Boolean> = _refreshing.asStateFlow()
-
-    private val _syncResult = MutableStateFlow<SyncResult?>(null)
-
-    /** How that synchronisation ended, until the screen has told the user. */
-    val syncResult: StateFlow<SyncResult?> = _syncResult.asStateFlow()
 
     init {
         refreshSyncStatus()
@@ -101,29 +78,30 @@ class CalendarViewModel(
 
     /** Reads Health Connect now; does nothing while the previous call is still running. */
     fun sync() {
-        if (_refreshing.value) return
-        _refreshing.value = true
-        _syncResult.value = null
+        if (notices.value.sync == CalendarSync.Running) return
+        notices.update { it.copy(sync = CalendarSync.Running) }
         viewModelScope.launch {
             val result = coroutineScope {
                 launch { delay(MIN_REFRESH_MILLIS) }
                 syncHealthConnect()
             }
-            _syncResult.value = result
-            _refreshing.value = false
+            notices.update { it.copy(sync = CalendarSync.Finished(result)) }
             if (result !is SyncResult.Failed) refreshSyncStatus()
         }
     }
 
     /** The screen has told the user how the synchronisation went. */
     fun syncResultShown() {
-        _syncResult.value = null
+        notices.update {
+            if (it.sync is CalendarSync.Finished) it.copy(sync = CalendarSync.Idle) else it
+        }
     }
 
     /** Asks again whether synchronisation still works: permissions change outside the app. */
     fun refreshSyncStatus() {
         viewModelScope.launch {
-            _syncStopped.value = getHealthConnectStatus() == ConnectionStatus.Stopped
+            val stopped = getHealthConnectStatus() == ConnectionStatus.Stopped
+            notices.update { it.copy(syncStopped = stopped) }
         }
     }
 
@@ -161,13 +139,15 @@ class CalendarViewModel(
 
     fun loadDemo() {
         viewModelScope.launch {
-            runCatching { loadDemoData() }.onFailure { _demoFailed.value = true }
+            runCatching { loadDemoData() }.onFailure {
+                notices.update { it.copy(demoFailed = true) }
+            }
         }
     }
 
     /** The screen has told the user that the sample activities did not load. */
     fun demoFailureShown() {
-        _demoFailed.value = false
+        notices.update { it.copy(demoFailed = false) }
     }
 
     /** Reads the months again after a failure, without restarting the app. */
@@ -175,29 +155,43 @@ class CalendarViewModel(
         requests.value = requests.value.copy(attempt = requests.value.attempt + 1)
     }
 
+    private fun content(): Flow<CalendarContent> = combine(
+        reads().scan(CalendarContent.Calendar(today.value) as CalendarContent, ::merge),
+        selections(),
+        recentSummaries(),
+        ::withPanel,
+    )
+
+    private fun uiState(content: CalendarContent, notices: Notices) = CalendarUiState(
+        content = content,
+        syncStopped = notices.syncStopped,
+        sync = notices.sync,
+        demoFailed = notices.demoFailed,
+    )
+
     /**
      * Keeps the months already on screen while the next ones are being read: a paged-to month
      * would otherwise blink through an empty grid on every swipe.
      */
-    private fun merge(previous: CalendarUiState, read: Read): CalendarUiState = when {
+    private fun merge(previous: CalendarContent, read: Read): CalendarContent = when {
         read.answer != null -> read.answer
-        previous is CalendarUiState.Calendar -> previous.copy(reading = read.slow)
+        previous is CalendarContent.Calendar -> previous.copy(reading = read.slow)
         else -> previous
     }
 
     private fun withPanel(
-        state: CalendarUiState,
+        content: CalendarContent,
         selection: Selection,
         recent: PeriodSummary?,
-    ): CalendarUiState =
-        if (state is CalendarUiState.Calendar) {
-            state.copy(
+    ): CalendarContent =
+        if (content is CalendarContent.Calendar) {
+            content.copy(
                 selectedDay = selection.day,
                 selectedDayActivities = selection.activities,
                 recent = recent,
             )
         } else {
-            state
+            content
         }
 
     // The picked day is read on its own, not taken from the months on screen: it stays picked
@@ -232,18 +226,18 @@ class CalendarViewModel(
         .flatMapLatest { (request, day) ->
             combine(
                 stored(request.month, day)
-                    .catch { emit(CalendarUiState.Failed(request.month)) }
+                    .catch { emit(CalendarContent.Failed(request.month)) }
                     .onStart { emit(null) },
                 slowReadTicker(),
             ) { answer, slow -> Read(answer, slow) }
         }
 
-    private fun stored(month: YearMonth, today: LocalDate): Flow<CalendarUiState?> =
+    private fun stored(month: YearMonth, today: LocalDate): Flow<CalendarContent?> =
         observeCalendarMonths(month).map { window ->
-            if (window.historyStart == null) CalendarUiState.NoData else window.calendar(today)
+            if (window.historyStart == null) CalendarContent.NoData else window.calendar(today)
         }
 
-    private fun CalendarWindow.calendar(today: LocalDate) = CalendarUiState.Calendar(
+    private fun CalendarWindow.calendar(today: LocalDate) = CalendarContent.Calendar(
         today = today,
         pages = months.associate { it.month to it.page(today) },
     )
@@ -278,7 +272,14 @@ class CalendarViewModel(
     )
 
     /** One step of a read: the answer if it has arrived, and whether it is taking long. */
-    private data class Read(val answer: CalendarUiState?, val slow: Boolean)
+    private data class Read(val answer: CalendarContent?, val slow: Boolean)
+
+    /** What the screen says besides the calendar itself. */
+    private data class Notices(
+        val syncStopped: Boolean = false,
+        val sync: CalendarSync = CalendarSync.Idle,
+        val demoFailed: Boolean = false,
+    )
 
     private companion object {
         const val STOP_TIMEOUT_MILLIS = 5_000L

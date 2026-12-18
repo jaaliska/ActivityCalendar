@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.Clock
 import java.time.Instant
@@ -23,18 +24,8 @@ class HealthConnectViewModel(
     private val clock: Clock = Clock.systemDefaultZone(),
 ) : ViewModel() {
 
-    private val _state = MutableStateFlow<HealthConnectUiState>(availabilityState())
+    private val _state = MutableStateFlow(HealthConnectUiState(availabilityContent()))
     val state: StateFlow<HealthConnectUiState> = _state.asStateFlow()
-
-    private val _refreshing = MutableStateFlow(false)
-
-    /** A synchronisation the user started, running while the screen keeps what it shows. */
-    val refreshing: StateFlow<Boolean> = _refreshing.asStateFlow()
-
-    private val _syncOutcome = MutableStateFlow<SyncOutcome?>(null)
-
-    /** How that synchronisation ended, until the screen has told the user. */
-    val syncOutcome: StateFlow<SyncOutcome?> = _syncOutcome.asStateFlow()
 
     /** The permissions the connect button asks the system for. */
     val permissions: Set<String> = source.permissions
@@ -50,8 +41,8 @@ class HealthConnectViewModel(
     fun refresh() {
         viewModelScope.launch {
             if (busy()) return@launch
-            val refreshed = currentState()
-            if (!busy()) _state.value = refreshed
+            val refreshed = currentContent()
+            if (!busy()) _state.update { it.copy(content = refreshed) }
         }
     }
 
@@ -70,67 +61,76 @@ class HealthConnectViewModel(
     /**
      * Reads Health Connect. The first read after the permission dialog takes over the screen;
      * a read the user asked for on the connected screen leaves it as it is and answers
-     * with [syncOutcome] instead.
+     * with [HealthConnectUiState.syncOutcome] instead.
      */
     private fun startSync(
         afterPermissionDialog: Boolean,
         scope: SyncScope = SyncScope.CHANGES,
     ) {
         if (busy()) return
-        if (afterPermissionDialog) {
-            _state.value = HealthConnectUiState.Syncing
-        } else {
-            _refreshing.value = true
+        _state.update {
+            if (afterPermissionDialog) {
+                it.copy(content = HealthConnectContent.Syncing)
+            } else {
+                it.copy(refreshing = true)
+            }
         }
         viewModelScope.launch {
             if (afterPermissionDialog) syncState.recordPermissionsAsked()
             val result = syncHealthConnect(scope)
-            _state.value = when (result) {
-                is SyncResult.Synced -> connectedState()
-                SyncResult.NotConnected -> currentState()
-                is SyncResult.Failed -> HealthConnectUiState.SyncFailed(
+            val content = when (result) {
+                is SyncResult.Synced -> connectedContent()
+                SyncResult.NotConnected -> currentContent()
+                is SyncResult.Failed -> HealthConnectContent.SyncFailed(
                     failedAt = Instant.now(clock),
                     lastSync = syncState.lastSync.first(),
                 )
             }
-            if (!afterPermissionDialog && result is SyncResult.Synced) {
-                _syncOutcome.value = SyncOutcome(result.added, result.removed)
+            _state.update {
+                it.copy(
+                    content = content,
+                    refreshing = false,
+                    syncOutcome = if (!afterPermissionDialog && result is SyncResult.Synced) {
+                        SyncOutcome(result.added, result.removed)
+                    } else {
+                        it.syncOutcome
+                    },
+                )
             }
-            _refreshing.value = false
         }
     }
 
     /** The screen has told the user how the synchronisation went. */
     fun syncOutcomeShown() {
-        _syncOutcome.value = null
+        _state.update { it.copy(syncOutcome = null) }
     }
 
     private fun busy(): Boolean =
-        _state.value == HealthConnectUiState.Syncing || _refreshing.value
+        _state.value.content == HealthConnectContent.Syncing || _state.value.refreshing
 
-    private suspend fun currentState(): HealthConnectUiState = when {
-        source.availability() != HealthConnectAvailability.AVAILABLE -> availabilityState()
-        !source.hasRequiredPermissions() -> notConnectedState()
-        else -> connectedState()
+    private suspend fun currentContent(): HealthConnectContent = when {
+        source.availability() != HealthConnectAvailability.AVAILABLE -> availabilityContent()
+        !source.hasRequiredPermissions() -> notConnectedContent()
+        else -> connectedContent()
     }
 
-    private suspend fun notConnectedState(): HealthConnectUiState =
-        HealthConnectUiState.NotConnected(canAsk = !syncState.permissionsAsked.first())
+    private suspend fun notConnectedContent(): HealthConnectContent =
+        HealthConnectContent.NotConnected(canAsk = !syncState.permissionsAsked.first())
 
-    private suspend fun connectedState(): HealthConnectUiState =
+    private suspend fun connectedContent(): HealthConnectContent =
         if (syncState.seenAnySession.first()) {
-            HealthConnectUiState.Connected(
+            HealthConnectContent.Connected(
                 lastSync = syncState.lastSync.first(),
                 backgroundSync = source.canReadInBackground(),
             )
         } else {
-            HealthConnectUiState.NoWorkouts
+            HealthConnectContent.NoWorkouts
         }
 
-    private fun availabilityState(): HealthConnectUiState =
+    private fun availabilityContent(): HealthConnectContent =
         when (val availability = source.availability()) {
-            HealthConnectAvailability.AVAILABLE -> HealthConnectUiState.NotConnected(canAsk = true)
-            else -> HealthConnectUiState.NotAvailable(
+            HealthConnectAvailability.AVAILABLE -> HealthConnectContent.NotConnected(canAsk = true)
+            else -> HealthConnectContent.NotAvailable(
                 canInstall = availability == HealthConnectAvailability.NOT_INSTALLED,
             )
         }

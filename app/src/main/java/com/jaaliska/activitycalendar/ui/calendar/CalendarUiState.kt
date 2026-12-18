@@ -4,17 +4,45 @@ import com.jaaliska.activitycalendar.domain.Activity
 import com.jaaliska.activitycalendar.domain.ActivityType
 import com.jaaliska.activitycalendar.domain.calendar.gridWeeks
 import com.jaaliska.activitycalendar.domain.usecase.PeriodSummary
+import com.jaaliska.activitycalendar.domain.usecase.SyncResult
 import java.time.LocalDate
 import java.time.YearMonth
 
-/** What the calendar screen shows. */
-sealed interface CalendarUiState {
+/**
+ * What the calendar screen shows.
+ *
+ * @property content what takes up the screen below the top bar
+ * @property syncStopped Health Connect used to fill the calendar and no longer does
+ * @property sync the synchronisation started by pulling the calendar down
+ * @property demoFailed the sample activities could not be stored, until the screen has said so
+ */
+data class CalendarUiState(
+    val content: CalendarContent,
+    val syncStopped: Boolean = false,
+    val sync: CalendarSync = CalendarSync.Idle,
+    val demoFailed: Boolean = false,
+)
+
+/** Where a synchronisation started by the user stands. */
+sealed interface CalendarSync {
+
+    /** Nothing is running and there is nothing to tell. */
+    data object Idle : CalendarSync
+
+    data object Running : CalendarSync
+
+    /** How it ended, until the screen has told the user. */
+    data class Finished(val result: SyncResult) : CalendarSync
+}
+
+/** The main part of the calendar screen. */
+sealed interface CalendarContent {
 
     /** Nothing has ever been stored: the grid gives way to the two ways of getting data. */
-    data object NoData : CalendarUiState
+    data object NoData : CalendarContent
 
     /** The month could not be read. The data is still there, the app just could not get it. */
-    data class Failed(val month: YearMonth) : CalendarUiState
+    data class Failed(val month: YearMonth) : CalendarContent
 
     /**
      * The months the calendar can page through.
@@ -33,7 +61,7 @@ sealed interface CalendarUiState {
         val selectedDay: LocalDate? = null,
         val selectedDayActivities: List<Activity> = emptyList(),
         val recent: PeriodSummary? = null,
-    ) : CalendarUiState {
+    ) : CalendarContent {
 
         /** [month] as it should be drawn: an empty grid while it has not been read yet. */
         fun page(month: YearMonth): MonthPage = pages[month] ?: emptyPage(month, today)

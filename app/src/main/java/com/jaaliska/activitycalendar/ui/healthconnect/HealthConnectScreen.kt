@@ -68,8 +68,6 @@ import java.time.Instant
 @Composable
 fun HealthConnectScreen(
     state: HealthConnectUiState,
-    refreshing: Boolean,
-    syncOutcome: SyncOutcome?,
     permissions: Set<String>,
     onPermissionsResult: () -> Unit,
     onSyncNow: () -> Unit,
@@ -84,10 +82,12 @@ fun HealthConnectScreen(
     val permissionLauncher = rememberLauncherForActivityResult(
         contract = PermissionController.createRequestPermissionResultContract(),
     ) { onPermissionsResult() }
+    val content = state.content
+    val refreshing = state.refreshing
     var confirmingRebuild by rememberSaveable { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
 
-    SyncOutcomeSnackbar(syncOutcome, snackbarHostState, onSyncOutcomeShown)
+    SyncOutcomeSnackbar(state.syncOutcome, snackbarHostState, onSyncOutcomeShown)
 
     if (confirmingRebuild) {
         RebuildDialog(
@@ -116,40 +116,40 @@ fun HealthConnectScreen(
                     .padding(horizontal = 16.dp, vertical = 20.dp),
                 verticalArrangement = Arrangement.spacedBy(20.dp),
             ) {
-                when (state) {
-                    is HealthConnectUiState.NotConnected -> NotConnected(
-                        canAsk = state.canAsk,
+                when (content) {
+                    is HealthConnectContent.NotConnected -> NotConnected(
+                        canAsk = content.canAsk,
                         onConnect = { permissionLauncher.launch(permissions) },
                         onOpenSettings = { context.openHealthConnectPermissions() },
                     )
 
-                    is HealthConnectUiState.NotAvailable -> NotAvailable(
-                        canInstall = state.canInstall,
+                    is HealthConnectContent.NotAvailable -> NotAvailable(
+                        canInstall = content.canInstall,
                         onImportClick = onImportClick,
                         onInstall = { context.openHealthConnectInStore() },
                     )
 
-                    HealthConnectUiState.Syncing -> Syncing()
+                    HealthConnectContent.Syncing -> Syncing()
 
-                    is HealthConnectUiState.Connected -> Connected(
-                        lastSync = state.lastSync,
-                        backgroundSync = state.backgroundSync,
+                    is HealthConnectContent.Connected -> Connected(
+                        lastSync = content.lastSync,
+                        backgroundSync = content.backgroundSync,
                         syncing = refreshing,
                         onSyncNow = onSyncNow,
                         onRebuild = { confirmingRebuild = true },
                         onFixBackground = { context.openHealthConnectPermissions() },
                     )
 
-                    HealthConnectUiState.NoWorkouts -> NoWorkouts(
+                    HealthConnectContent.NoWorkouts -> NoWorkouts(
                         onCheckAgain = onSyncNow,
                         onOpenGarmin = context.garminConnectIntent()?.let {
                             { context.startActivity(it) }
                         },
                     )
 
-                    is HealthConnectUiState.SyncFailed -> SyncFailed(
-                        failedAt = state.failedAt,
-                        lastSync = state.lastSync,
+                    is HealthConnectContent.SyncFailed -> SyncFailed(
+                        failedAt = content.failedAt,
+                        lastSync = content.lastSync,
                         onTryAgain = onSyncNow,
                     )
                 }

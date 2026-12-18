@@ -47,18 +47,10 @@ fun AppNavHost(
                 },
             )
             val calendarState by calendarViewModel.state.collectAsState()
-            val syncStopped by calendarViewModel.syncStopped.collectAsState()
-            val demoFailed by calendarViewModel.demoFailed.collectAsState()
-            val refreshing by calendarViewModel.refreshing.collectAsState()
-            val syncResult by calendarViewModel.syncResult.collectAsState()
 
             CalendarScreen(
                 state = calendarState,
                 anchor = calendarViewModel.anchor,
-                syncStopped = syncStopped,
-                demoFailed = demoFailed,
-                refreshing = refreshing,
-                syncResult = syncResult,
                 onMonthSettled = calendarViewModel::showMonth,
                 onDaySelected = calendarViewModel::selectDay,
                 onTodayClick = calendarViewModel::clearDaySelection,
@@ -134,13 +126,9 @@ fun AppNavHost(
                 },
             )
             val healthConnectState by healthConnectViewModel.state.collectAsState()
-            val refreshing by healthConnectViewModel.refreshing.collectAsState()
-            val syncOutcome by healthConnectViewModel.syncOutcome.collectAsState()
 
             HealthConnectScreen(
                 state = healthConnectState,
-                refreshing = refreshing,
-                syncOutcome = syncOutcome,
                 permissions = healthConnectViewModel.permissions,
                 onPermissionsResult = healthConnectViewModel::onPermissionsRequested,
                 onSyncNow = healthConnectViewModel::sync,
