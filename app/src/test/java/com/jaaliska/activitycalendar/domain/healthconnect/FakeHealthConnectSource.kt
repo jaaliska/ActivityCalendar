@@ -49,8 +49,12 @@ class FakeHealthConnectSource(
 
     override fun availability(): HealthConnectAvailability = availability
 
+    /** What asking about permissions throws, if the test wants that to fail. */
+    var permissionFailure: Throwable? = null
+
     override suspend fun hasRequiredPermissions(): Boolean =
-        requiredPermissionsGranted && availability == HealthConnectAvailability.AVAILABLE
+        permissionFailure?.let { throw it }
+            ?: (requiredPermissionsGranted && availability == HealthConnectAvailability.AVAILABLE)
 
     override suspend fun canReadInBackground(): Boolean =
         backgroundPermissionGranted && availability == HealthConnectAvailability.AVAILABLE

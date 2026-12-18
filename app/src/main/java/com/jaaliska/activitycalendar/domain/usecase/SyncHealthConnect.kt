@@ -54,9 +54,12 @@ class SyncHealthConnect(
      * while another synchronisation runs waits for it instead of reading in parallel.
      */
     suspend operator fun invoke(scope: SyncScope = SyncScope.CHANGES): SyncResult = mutex.withLock {
-        if (!source.hasRequiredPermissions()) return@withLock SyncResult.NotConnected
         runCatching {
-            if (scope == SyncScope.WHOLE_HISTORY) rebuild() else syncChanges()
+            when {
+                !source.hasRequiredPermissions() -> SyncResult.NotConnected
+                scope == SyncScope.WHOLE_HISTORY -> rebuild()
+                else -> syncChanges()
+            }
         }.fold(
             onSuccess = { it },
             onFailure = { SyncResult.Failed(it) },

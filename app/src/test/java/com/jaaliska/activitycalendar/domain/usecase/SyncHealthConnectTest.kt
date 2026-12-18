@@ -88,6 +88,13 @@ class SyncHealthConnectTest {
     }
 
     @Test
+    fun `permissions that cannot be asked about are a failed sync, not a crash`() = runTest {
+        source.permissionFailure = IOException("Health Connect is gone")
+
+        assertTrue(syncHealthConnect() is SyncResult.Failed)
+    }
+
+    @Test
     fun `later syncs ask only for what changed`() = runTest {
         source.sessions = listOf(healthConnectActivity("2026-08-12T19:00:00"))
         syncHealthConnect()
