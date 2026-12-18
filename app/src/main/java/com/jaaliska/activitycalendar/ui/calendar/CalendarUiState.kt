@@ -39,6 +39,13 @@ sealed interface CalendarSync {
 /** The main part of the calendar screen. */
 sealed interface CalendarContent {
 
+    /**
+     * The database has not answered yet, so it is unknown whether there is anything to show.
+     *
+     * @property slow the read is taking long enough to be worth a progress line
+     */
+    data class Loading(val slow: Boolean = false) : CalendarContent
+
     /** Nothing has ever been stored: the grid gives way to the two ways of getting data. */
     data object NoData : CalendarContent
 

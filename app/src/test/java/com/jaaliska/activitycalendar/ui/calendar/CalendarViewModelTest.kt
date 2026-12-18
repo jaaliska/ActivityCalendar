@@ -16,6 +16,8 @@ import com.jaaliska.activitycalendar.domain.usecase.SyncResult
 import com.jaaliska.activitycalendar.domain.healthconnect.healthConnectActivity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -70,6 +72,35 @@ class CalendarViewModelTest {
     fun `an empty database asks for data instead of showing a calendar`() = runTest(dispatcher) {
         assertEquals(CalendarContent.NoData, stateOf(FakeRepository()))
     }
+
+    @Test
+    fun `until the database answers, neither a calendar nor the first run is shown`() =
+        runTest(dispatcher) {
+            val viewModel = viewModelOn(ChangingRepository(historyStart = emptyFlow()))
+            assertEquals(CalendarContent.Loading(), viewModel.state.value.content)
+
+            backgroundScope.launch { viewModel.state.collect {} }
+            runCurrent()
+            advanceUntilIdle()
+
+            assertEquals(CalendarContent.Loading(slow = true), viewModel.state.value.content)
+        }
+
+    @Test
+    fun `data removed while the screen is away is gone by the time it is back`() =
+        runTest(dispatcher) {
+            val historyStart = MutableStateFlow<LocalDate?>(HISTORY_START)
+            val viewModel = viewModelOn(ChangingRepository(historyStart))
+            val screen = launch { viewModel.state.collect {} }
+            advanceUntilIdle()
+
+            screen.cancel()
+            advanceTimeBy(Duration.ofMinutes(1).toMillis())
+            historyStart.value = null
+            advanceUntilIdle()
+
+            assertEquals(CalendarContent.NoData, viewModel.state.value.content)
+        }
 
     @Test
     fun `a month lays its activities out over six weeks of days`() = runTest(dispatcher) {
@@ -147,6 +178,7 @@ class CalendarViewModelTest {
         )
         val viewModel = viewModelOn(repository)
         backgroundScope.launch { viewModel.state.collect {} }
+        runCurrent()
         advanceUntilIdle()
 
         viewModel.showMonth(YearMonth.of(2021, 3))
@@ -164,6 +196,7 @@ class CalendarViewModelTest {
         )
         val viewModel = viewModelOn(repository)
         backgroundScope.launch { viewModel.state.collect {} }
+        runCurrent()
 
         (1..12).forEach { viewModel.showMonth(august.minusMonths(it.toLong())) }
         viewModel.showMonth(YearMonth.of(2021, 3))
@@ -201,6 +234,7 @@ class CalendarViewModelTest {
             FailingRepository(thenReturns = FakeRepository(historyStart = HISTORY_START)),
         )
         backgroundScope.launch { viewModel.state.collect {} }
+        runCurrent()
         advanceUntilIdle()
         assertTrue(viewModel.state.value.content is CalendarContent.Failed)
 
@@ -389,6 +423,7 @@ class CalendarViewModelTest {
     private fun TestScope.stateOf(repository: ActivityRepository): CalendarContent {
         val viewModel = viewModelOn(repository)
         backgroundScope.launch { viewModel.state.collect {} }
+        runCurrent()
         advanceUntilIdle()
         return viewModel.state.value.content
     }
@@ -410,6 +445,7 @@ class CalendarViewModelTest {
     ): CalendarViewModel {
         val viewModel = viewModelOn(repository, demoData, clock, source, status, syncState)
         backgroundScope.launch { viewModel.state.collect {} }
+        runCurrent()
         advanceUntilIdle()
         return viewModel
     }
@@ -610,6 +646,14 @@ class CalendarViewModelTest {
         ): Int = 0
 
         override suspend fun deleteAllFrom(source: ActivitySourceType) = Unit
+    }
+
+    /** An empty database whose history start is whatever [historyStart] last said. */
+    private class ChangingRepository(
+        private val historyStart: Flow<LocalDate?>,
+    ) : ActivityRepository by FakeRepository() {
+
+        override fun observeHistoryStart(): Flow<LocalDate?> = historyStart
     }
 
     /**

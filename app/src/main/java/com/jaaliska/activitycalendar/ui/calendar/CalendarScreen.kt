@@ -156,7 +156,7 @@ fun CalendarScreen(
                 .pullToRefresh(
                     isRefreshing = refreshing,
                     state = pullState,
-                    enabled = content != CalendarContent.NoData,
+                    enabled = content !is CalendarContent.Loading && content != CalendarContent.NoData,
                     onRefresh = onRefresh,
                 ),
         ) {
@@ -174,6 +174,8 @@ fun CalendarScreen(
                 }
 
                 when (content) {
+                    is CalendarContent.Loading -> if (content.slow) ReadingLine()
+
                     // The month row is hidden, not disabled: there is no calendar to page yet.
                     CalendarContent.NoData -> NoDataState(
                         onImportClick = onImportClick,
@@ -325,9 +327,15 @@ private fun MonthRow(
             }
         }
         if (reading) {
-            LinearProgressIndicator(modifier = Modifier.fillMaxWidth().height(2.dp))
+            ReadingLine()
         }
     }
+}
+
+/** The thin progress line of a read that is taking long. */
+@Composable
+private fun ReadingLine() {
+    LinearProgressIndicator(modifier = Modifier.fillMaxWidth().height(2.dp))
 }
 
 /** The month between the arrows that step to the one before and after it. */
