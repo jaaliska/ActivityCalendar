@@ -169,7 +169,7 @@ fun CalendarScreen(
                 if (state.syncStopped) {
                     SyncStoppedBanner(
                         onFixClick = onHealthConnectClick,
-                        onCloseClick = onSyncBannerClose,
+                        onClose = onSyncBannerClose,
                     )
                 }
 
@@ -422,12 +422,12 @@ private fun MonthName(month: YearMonth) {
  * Swiping it away to either side calls [onClose].
  */
 @Composable
-private fun SyncStoppedBanner(onFixClick: () -> Unit, onCloseClick: () -> Unit) {
+private fun SyncStoppedBanner(onFixClick: () -> Unit, onClose: () -> Unit) {
     val closeLabel = stringResource(R.string.action_close)
     SwipeToDismissBox(
         state = rememberSwipeToDismissBoxState(positionalThreshold = { width -> width / 2 }),
         backgroundContent = {},
-        onDismiss = { onCloseClick() },
+        onDismiss = { onClose() },
     ) {
         Banner(
             icon = R.drawable.ic_sync_disabled,
@@ -436,7 +436,7 @@ private fun SyncStoppedBanner(onFixClick: () -> Unit, onCloseClick: () -> Unit) 
             modifier = Modifier.semantics {
                 customActions = listOf(
                     CustomAccessibilityAction(closeLabel) {
-                        onCloseClick()
+                        onClose()
                         true
                     },
                 )
