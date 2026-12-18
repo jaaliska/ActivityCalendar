@@ -45,7 +45,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -53,6 +52,7 @@ import androidx.core.net.toUri
 import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.PermissionController
 import com.jaaliska.activitycalendar.R
+import com.jaaliska.activitycalendar.ui.components.syncOutcomeMessage
 import com.jaaliska.activitycalendar.ui.components.DetailTopBar
 import com.jaaliska.activitycalendar.ui.components.DialogText
 import com.jaaliska.activitycalendar.ui.components.TextWithTrailing
@@ -373,34 +373,12 @@ private fun SyncOutcomeSnackbar(
     snackbarHostState: SnackbarHostState,
     onShown: () -> Unit,
 ) {
-    val message = outcome?.let { syncOutcomeMessage(it) }
+    val message = outcome?.let { syncOutcomeMessage(it.added, it.removed) }
     LaunchedEffect(outcome) {
         if (message != null) {
             snackbarHostState.showSnackbar(message)
             onShown()
         }
-    }
-}
-
-@Composable
-private fun syncOutcomeMessage(outcome: SyncOutcome): String {
-    val added = pluralStringResource(
-        R.plurals.health_connect_sync_added,
-        outcome.added,
-        outcome.added,
-    )
-    val removed = pluralStringResource(
-        R.plurals.health_connect_sync_removed,
-        outcome.removed,
-        outcome.removed,
-    )
-    return when {
-        outcome.added == 0 && outcome.removed == 0 ->
-            stringResource(R.string.health_connect_sync_up_to_date)
-
-        outcome.removed == 0 -> added
-        outcome.added == 0 -> removed
-        else -> stringResource(R.string.health_connect_sync_added_and_removed, added, removed)
     }
 }
 

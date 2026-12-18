@@ -11,6 +11,9 @@ import com.jaaliska.activitycalendar.domain.usecase.GetHealthConnectStatus
 import com.jaaliska.activitycalendar.domain.usecase.LoadDemoData
 import com.jaaliska.activitycalendar.domain.usecase.ObserveCalendarMonths
 import com.jaaliska.activitycalendar.domain.usecase.ObserveRecentSummary
+import com.jaaliska.activitycalendar.domain.usecase.SyncHealthConnect
+import com.jaaliska.activitycalendar.domain.usecase.SyncResult
+import com.jaaliska.activitycalendar.domain.healthconnect.healthConnectActivity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
@@ -430,6 +433,64 @@ class CalendarViewModelTest {
         assertFalse(viewModel.demoFailed.value)
     }
 
+    @Test
+    fun `pulling down reads Health Connect and reports the outcome`() = runTest(dispatcher) {
+        val source = FakeHealthConnectSource(
+            sessions = listOf(healthConnectActivity("2026-08-20T07:00:00")),
+        )
+        val viewModel = viewModelOn(FakeRepository(), source = source)
+
+        viewModel.sync()
+        assertTrue(viewModel.refreshing.value)
+        viewModel.sync()
+        advanceUntilIdle()
+
+        assertFalse(viewModel.refreshing.value)
+        assertEquals(1, source.fullReads)
+        assertTrue(viewModel.syncResult.value is SyncResult.Synced)
+
+        viewModel.syncResultShown()
+        assertNull(viewModel.syncResult.value)
+    }
+
+    @Test
+    fun `a quick read keeps the indicator for a second`() = runTest(dispatcher) {
+        val viewModel = viewModelOn(FakeRepository())
+
+        viewModel.sync()
+        advanceTimeBy(999)
+        runCurrent()
+        assertTrue(viewModel.refreshing.value)
+        assertNull(viewModel.syncResult.value)
+
+        advanceTimeBy(1)
+        runCurrent()
+        assertFalse(viewModel.refreshing.value)
+    }
+
+    @Test
+    fun `pulling down without a connection says so`() = runTest(dispatcher) {
+        val viewModel = viewModelOn(FakeRepository())
+
+        viewModel.sync()
+        advanceUntilIdle()
+
+        assertEquals(SyncResult.NotConnected, viewModel.syncResult.value)
+        assertFalse(viewModel.refreshing.value)
+    }
+
+    @Test
+    fun `pulling down reports a failed read`() = runTest(dispatcher) {
+        val source = FakeHealthConnectSource().apply { failure = IOException("unreadable") }
+        val viewModel = viewModelOn(FakeRepository(), source = source)
+
+        viewModel.sync()
+        advanceUntilIdle()
+
+        assertTrue(viewModel.syncResult.value is SyncResult.Failed)
+        assertFalse(viewModel.refreshing.value)
+    }
+
     private fun viewModelOn(
         repository: ActivityRepository,
         demoData: LoadDemoData = LoadDemoData(
@@ -438,12 +499,14 @@ class CalendarViewModelTest {
             file = { InputStream.nullInputStream() },
         ),
         clock: Clock = this.clock,
+        source: FakeHealthConnectSource = FakeHealthConnectSource(requiredPermissionsGranted = false),
     ) = CalendarViewModel(
         observeCalendarMonths = ObserveCalendarMonths(repository),
         observeRecentSummary = ObserveRecentSummary(repository),
         repository = repository,
         getHealthConnectStatus = neverConnected,
         loadDemoData = demoData,
+        syncHealthConnect = SyncHealthConnect(source, repository, FakeHealthConnectSyncState(), clock),
         clock = clock,
     )
 

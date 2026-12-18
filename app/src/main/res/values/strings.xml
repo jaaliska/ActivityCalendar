@@ -85,6 +85,7 @@
     <string name="calendar_error_retry">Try again</string>
     <string name="calendar_sync_banner">Sync stopped \u2014 Health Connect is not connected</string>
     <string name="calendar_sync_banner_action">Fix</string>
+    <string name="calendar_sync_not_connected">Health Connect is not connected</string>
 
     <string name="panel_recent_title">Last 7 days</string>
     <string name="panel_recent_period">%1$s \u2013 %2$s</string>
