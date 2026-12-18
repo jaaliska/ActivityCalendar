@@ -71,8 +71,8 @@ class CalendarViewModel(
     val state: StateFlow<CalendarUiState> = combine(content(), notices, ::uiState)
         .stateIn(
             scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS),
-            initialValue = uiState(CalendarContent.Calendar(today.value), Notices()),
+            started = SharingStarted.Lazily,
+            initialValue = uiState(CalendarContent.Loading(), Notices()),
         )
 
     init {
@@ -168,7 +168,7 @@ class CalendarViewModel(
     }
 
     private fun content(): Flow<CalendarContent> = combine(
-        reads().scan(CalendarContent.Calendar(today.value) as CalendarContent, ::merge),
+        reads().scan(CalendarContent.Loading() as CalendarContent, ::merge),
         selections(),
         recentSummaries(),
         ::withPanel,
@@ -187,6 +187,7 @@ class CalendarViewModel(
      */
     private fun merge(previous: CalendarContent, read: Read): CalendarContent = when {
         read.answer != null -> read.answer
+        previous is CalendarContent.Loading -> CalendarContent.Loading(slow = read.slow)
         previous is CalendarContent.Calendar -> previous.copy(reading = read.slow)
         else -> previous
     }
@@ -294,7 +295,6 @@ class CalendarViewModel(
     )
 
     private companion object {
-        const val STOP_TIMEOUT_MILLIS = 5_000L
         const val SLOW_READ_MILLIS = 200L
         const val MIN_REFRESH_MILLIS = 1_000L
     }
