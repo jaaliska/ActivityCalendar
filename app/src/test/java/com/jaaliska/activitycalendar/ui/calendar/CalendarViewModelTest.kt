@@ -68,7 +68,7 @@ class CalendarViewModelTest {
 
     @Test
     fun `an empty database asks for data instead of showing a calendar`() = runTest(dispatcher) {
-        assertEquals(CalendarUiState.NoData, stateOf(FakeRepository()))
+        assertEquals(CalendarContent.NoData, stateOf(FakeRepository()))
     }
 
     @Test
@@ -152,7 +152,7 @@ class CalendarViewModelTest {
         viewModel.showMonth(YearMonth.of(2021, 3))
         advanceUntilIdle()
 
-        val page = (viewModel.state.value as CalendarUiState.Calendar).page(YearMonth.of(2021, 3))
+        val page = (viewModel.state.value.content as CalendarContent.Calendar).page(YearMonth.of(2021, 3))
         assertEquals(listOf(ActivityType.YOGA), page.dayAt(LocalDate.of(2021, 3, 4)).types)
     }
 
@@ -169,7 +169,7 @@ class CalendarViewModelTest {
         viewModel.showMonth(YearMonth.of(2021, 3))
         advanceUntilIdle()
 
-        val state = viewModel.state.value as CalendarUiState.Calendar
+        val state = viewModel.state.value.content as CalendarContent.Calendar
         assertEquals(
             setOf(YearMonth.of(2021, 2), YearMonth.of(2021, 3), YearMonth.of(2021, 4)),
             state.pages.keys,
@@ -192,7 +192,7 @@ class CalendarViewModelTest {
 
     @Test
     fun `a failed read reports itself and keeps naming the month`() = runTest(dispatcher) {
-        assertEquals(CalendarUiState.Failed(august), stateOf(FailingRepository()))
+        assertEquals(CalendarContent.Failed(august), stateOf(FailingRepository()))
     }
 
     @Test
@@ -202,12 +202,12 @@ class CalendarViewModelTest {
         )
         backgroundScope.launch { viewModel.state.collect {} }
         advanceUntilIdle()
-        assertTrue(viewModel.state.value is CalendarUiState.Failed)
+        assertTrue(viewModel.state.value.content is CalendarContent.Failed)
 
         viewModel.retry()
         advanceUntilIdle()
 
-        assertTrue(viewModel.state.value is CalendarUiState.Calendar)
+        assertTrue(viewModel.state.value.content is CalendarContent.Calendar)
     }
 
     @Test
@@ -386,15 +386,15 @@ class CalendarViewModelTest {
         weeks.flatten().filter { it.isToday }.map { it.date }
 
     /** The state the screen ends up with once the repository has answered. */
-    private fun TestScope.stateOf(repository: ActivityRepository): CalendarUiState {
+    private fun TestScope.stateOf(repository: ActivityRepository): CalendarContent {
         val viewModel = viewModelOn(repository)
         backgroundScope.launch { viewModel.state.collect {} }
         advanceUntilIdle()
-        return viewModel.state.value
+        return viewModel.state.value.content
     }
 
-    private fun TestScope.calendar(repository: ActivityRepository): CalendarUiState.Calendar =
-        stateOf(repository) as CalendarUiState.Calendar
+    private fun TestScope.calendar(repository: ActivityRepository): CalendarContent.Calendar =
+        stateOf(repository) as CalendarContent.Calendar
 
     private fun MonthPage.dayAt(date: LocalDate): CalendarDay =
         weeks.flatten().single { it.date == date }
@@ -403,19 +403,25 @@ class CalendarViewModelTest {
     private fun TestScope.running(
         repository: ActivityRepository,
         clock: Clock = this@CalendarViewModelTest.clock,
+        demoData: LoadDemoData = demoDataOn(repository),
+        source: FakeHealthConnectSource = FakeHealthConnectSource(requiredPermissionsGranted = false),
+        status: GetHealthConnectStatus = neverConnected,
     ): CalendarViewModel {
-        val viewModel = viewModelOn(repository, clock = clock)
+        val viewModel = viewModelOn(repository, demoData, clock, source, status)
         backgroundScope.launch { viewModel.state.collect {} }
         advanceUntilIdle()
         return viewModel
     }
 
     private fun calendarOf(viewModel: CalendarViewModel) =
-        viewModel.state.value as CalendarUiState.Calendar
+        viewModel.state.value.content as CalendarContent.Calendar
+
+    private fun resultOf(viewModel: CalendarViewModel) =
+        (viewModel.state.value.sync as CalendarSync.Finished).result
 
     @Test
     fun `demo data that cannot be loaded is reported to the screen`() = runTest(dispatcher) {
-        val viewModel = viewModelOn(
+        val viewModel = running(
             FakeRepository(),
             demoData = LoadDemoData(
                 repository = FakeRepository(),
@@ -427,10 +433,24 @@ class CalendarViewModelTest {
         viewModel.loadDemo()
         advanceUntilIdle()
 
-        assertTrue(viewModel.demoFailed.value)
+        assertTrue(viewModel.state.value.demoFailed)
 
         viewModel.demoFailureShown()
-        assertFalse(viewModel.demoFailed.value)
+        runCurrent()
+        assertFalse(viewModel.state.value.demoFailed)
+    }
+
+    @Test
+    fun `a synchronisation that stopped working is part of the state`() = runTest(dispatcher) {
+        val viewModel = running(
+            FakeRepository(),
+            status = GetHealthConnectStatus(
+                source = FakeHealthConnectSource(requiredPermissionsGranted = false),
+                syncState = FakeHealthConnectSyncState(lastSync = Instant.EPOCH),
+            ),
+        )
+
+        assertTrue(viewModel.state.value.syncStopped)
     }
 
     @Test
@@ -438,76 +458,77 @@ class CalendarViewModelTest {
         val source = FakeHealthConnectSource(
             sessions = listOf(healthConnectActivity("2026-08-20T07:00:00")),
         )
-        val viewModel = viewModelOn(FakeRepository(), source = source)
+        val viewModel = running(FakeRepository(), source = source)
 
         viewModel.sync()
-        assertTrue(viewModel.refreshing.value)
+        runCurrent()
+        assertEquals(CalendarSync.Running, viewModel.state.value.sync)
         viewModel.sync()
         advanceUntilIdle()
 
-        assertFalse(viewModel.refreshing.value)
         assertEquals(1, source.fullReads)
-        assertTrue(viewModel.syncResult.value is SyncResult.Synced)
+        assertTrue(resultOf(viewModel) is SyncResult.Synced)
 
         viewModel.syncResultShown()
-        assertNull(viewModel.syncResult.value)
+        runCurrent()
+        assertEquals(CalendarSync.Idle, viewModel.state.value.sync)
     }
 
     @Test
     fun `a quick read keeps the indicator for a second`() = runTest(dispatcher) {
-        val viewModel = viewModelOn(FakeRepository())
+        val viewModel = running(FakeRepository())
 
         viewModel.sync()
         advanceTimeBy(999)
         runCurrent()
-        assertTrue(viewModel.refreshing.value)
-        assertNull(viewModel.syncResult.value)
+        assertEquals(CalendarSync.Running, viewModel.state.value.sync)
 
         advanceTimeBy(1)
         runCurrent()
-        assertFalse(viewModel.refreshing.value)
+        assertTrue(viewModel.state.value.sync is CalendarSync.Finished)
     }
 
     @Test
     fun `pulling down without a connection says so`() = runTest(dispatcher) {
-        val viewModel = viewModelOn(FakeRepository())
+        val viewModel = running(FakeRepository())
 
         viewModel.sync()
         advanceUntilIdle()
 
-        assertEquals(SyncResult.NotConnected, viewModel.syncResult.value)
-        assertFalse(viewModel.refreshing.value)
+        assertEquals(SyncResult.NotConnected, resultOf(viewModel))
     }
 
     @Test
     fun `pulling down reports a failed read`() = runTest(dispatcher) {
         val source = FakeHealthConnectSource().apply { failure = IOException("unreadable") }
-        val viewModel = viewModelOn(FakeRepository(), source = source)
+        val viewModel = running(FakeRepository(), source = source)
 
         viewModel.sync()
         advanceUntilIdle()
 
-        assertTrue(viewModel.syncResult.value is SyncResult.Failed)
-        assertFalse(viewModel.refreshing.value)
+        assertTrue(resultOf(viewModel) is SyncResult.Failed)
     }
 
     private fun viewModelOn(
         repository: ActivityRepository,
-        demoData: LoadDemoData = LoadDemoData(
-            repository = repository,
-            parser = { ParsedActivities(emptyList(), emptyList()) },
-            file = { InputStream.nullInputStream() },
-        ),
+        demoData: LoadDemoData = demoDataOn(repository),
         clock: Clock = this.clock,
         source: FakeHealthConnectSource = FakeHealthConnectSource(requiredPermissionsGranted = false),
+        status: GetHealthConnectStatus = neverConnected,
     ) = CalendarViewModel(
         observeCalendarMonths = ObserveCalendarMonths(repository),
         observeRecentSummary = ObserveRecentSummary(repository),
         repository = repository,
-        getHealthConnectStatus = neverConnected,
+        getHealthConnectStatus = status,
         loadDemoData = demoData,
         syncHealthConnect = SyncHealthConnect(source, repository, FakeHealthConnectSyncState(), clock),
         clock = clock,
+    )
+
+    private fun demoDataOn(repository: ActivityRepository) = LoadDemoData(
+        repository = repository,
+        parser = { ParsedActivities(emptyList(), emptyList()) },
+        file = { InputStream.nullInputStream() },
     )
 
     /** Answers straight away, the way a local database does. */

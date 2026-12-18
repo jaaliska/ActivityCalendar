@@ -73,18 +73,16 @@ private fun LargestFontPreview() = PreviewScreen(selectedDay = null)
 private fun LandscapePreview() {
     ActivityCalendarTheme {
         CalendarScreen(
-            state = CalendarUiState.Calendar(
-                today = TODAY,
-                pages = mapOf(
-                    YearMonth.of(2026, 9) to MonthPage(YearMonth.of(2026, 9), previewWeeks()),
+            state = CalendarUiState(
+                content = CalendarContent.Calendar(
+                    today = TODAY,
+                    pages = mapOf(
+                        YearMonth.of(2026, 9) to MonthPage(YearMonth.of(2026, 9), previewWeeks()),
+                    ),
+                    recent = previewRecent(),
                 ),
-                recent = previewRecent(),
             ),
             anchor = YearMonth.of(2026, 9),
-            syncStopped = false,
-            demoFailed = false,
-            refreshing = false,
-            syncResult = null,
             onMonthSettled = {},
             onDaySelected = {},
             onTodayClick = {},

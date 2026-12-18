@@ -83,7 +83,7 @@ class HealthConnectViewModelTest {
 
         val state = stateOf(viewModel())
 
-        assertEquals(HealthConnectUiState.NotAvailable(canInstall = true), state)
+        assertEquals(HealthConnectContent.NotAvailable(canInstall = true), state)
     }
 
     @Test
@@ -92,7 +92,7 @@ class HealthConnectViewModelTest {
 
         val state = stateOf(viewModel())
 
-        assertEquals(HealthConnectUiState.NotConnected(canAsk = true), state)
+        assertEquals(HealthConnectContent.NotConnected(canAsk = true), state)
     }
 
     @Test
@@ -103,7 +103,7 @@ class HealthConnectViewModelTest {
 
             viewModel.onPermissionsRequested()
 
-            assertEquals(HealthConnectUiState.NotConnected(canAsk = false), viewModel.settled())
+            assertEquals(HealthConnectContent.NotConnected(canAsk = false), viewModel.settled())
         }
 
     @Test
@@ -113,7 +113,7 @@ class HealthConnectViewModelTest {
 
         viewModel.sync()
 
-        assertEquals(HealthConnectUiState.NotConnected(canAsk = true), viewModel.settled())
+        assertEquals(HealthConnectContent.NotConnected(canAsk = true), viewModel.settled())
     }
 
     @Test
@@ -127,7 +127,7 @@ class HealthConnectViewModelTest {
             val reopened = viewModel()
 
             assertEquals(
-                HealthConnectUiState.NotConnected(canAsk = false),
+                HealthConnectContent.NotConnected(canAsk = false),
                 reopened.afterFirstRead(),
             )
         }
@@ -140,7 +140,7 @@ class HealthConnectViewModelTest {
         viewModel.sync()
 
         assertEquals(
-            HealthConnectUiState.Connected(lastSync = NOW, backgroundSync = true),
+            HealthConnectContent.Connected(lastSync = NOW, backgroundSync = true),
             viewModel.settled(),
         )
     }
@@ -152,7 +152,7 @@ class HealthConnectViewModelTest {
 
             viewModel.sync()
 
-            assertEquals(HealthConnectUiState.NoWorkouts, viewModel.settled())
+            assertEquals(HealthConnectContent.NoWorkouts, viewModel.settled())
         }
 
     @Test
@@ -165,7 +165,7 @@ class HealthConnectViewModelTest {
             viewModel.sync()
 
             assertEquals(
-                HealthConnectUiState.Connected(lastSync = NOW, backgroundSync = false),
+                HealthConnectContent.Connected(lastSync = NOW, backgroundSync = false),
                 viewModel.settled(),
             )
         }
@@ -181,7 +181,7 @@ class HealthConnectViewModelTest {
         viewModel.sync()
 
         assertEquals(
-            HealthConnectUiState.SyncFailed(failedAt = NOW, lastSync = NOW),
+            HealthConnectContent.SyncFailed(failedAt = NOW, lastSync = NOW),
             viewModel.settled(),
         )
     }
@@ -194,10 +194,10 @@ class HealthConnectViewModelTest {
         viewModel.sync()
         viewModel.settled()
 
-        assertEquals(SyncOutcome(added = 1, removed = 0), viewModel.syncOutcome.value)
+        assertEquals(SyncOutcome(added = 1, removed = 0), viewModel.state.value.syncOutcome)
 
         viewModel.syncOutcomeShown()
-        assertNull(viewModel.syncOutcome.value)
+        assertNull(viewModel.state.value.syncOutcome)
     }
 
     @Test
@@ -209,7 +209,7 @@ class HealthConnectViewModelTest {
             viewModel.onPermissionsRequested()
             viewModel.settled()
 
-            assertNull(viewModel.syncOutcome.value)
+            assertNull(viewModel.state.value.syncOutcome)
         }
 
     @Test
@@ -220,7 +220,7 @@ class HealthConnectViewModelTest {
         viewModel.sync()
         viewModel.sync()
 
-        assertTrue(viewModel.settled() is HealthConnectUiState.Connected)
+        assertTrue(viewModel.settled() is HealthConnectContent.Connected)
         assertEquals(1, source.fullReads)
     }
 
@@ -231,20 +231,18 @@ class HealthConnectViewModelTest {
         clock = clock,
     )
 
-    private fun TestScope.stateOf(viewModel: HealthConnectViewModel): HealthConnectUiState {
+    private fun TestScope.stateOf(viewModel: HealthConnectViewModel): HealthConnectContent {
         advanceUntilIdle()
-        return viewModel.state.value
+        return viewModel.state.value.content
     }
 
     /** What the screen shows once a freshly opened view model has read how things stand. */
-    private suspend fun HealthConnectViewModel.afterFirstRead(): HealthConnectUiState =
-        state.drop(1).first()
+    private suspend fun HealthConnectViewModel.afterFirstRead(): HealthConnectContent =
+        state.drop(1).first().content
 
     /** The state the screen ends up in once the synchronisation it started has finished. */
-    private suspend fun HealthConnectViewModel.settled(): HealthConnectUiState {
-        refreshing.first { !it }
-        return state.first { it != HealthConnectUiState.Syncing }
-    }
+    private suspend fun HealthConnectViewModel.settled(): HealthConnectContent =
+        state.first { !it.refreshing && it.content != HealthConnectContent.Syncing }.content
 
     private companion object {
         val ZONE: ZoneId = ZoneId.of("Europe/Warsaw")

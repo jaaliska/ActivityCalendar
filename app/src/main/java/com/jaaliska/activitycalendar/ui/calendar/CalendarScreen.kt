@@ -81,10 +81,6 @@ import java.time.YearMonth
 fun CalendarScreen(
     state: CalendarUiState,
     anchor: YearMonth,
-    syncStopped: Boolean,
-    demoFailed: Boolean,
-    refreshing: Boolean,
-    syncResult: SyncResult?,
     onMonthSettled: (YearMonth) -> Unit,
     onDaySelected: (LocalDate) -> Unit,
     onTodayClick: () -> Unit,
@@ -103,10 +99,14 @@ fun CalendarScreen(
     OnResume(onScreenResumed)
     WhileResumed(keepTodayCurrent)
 
+    val content = state.content
+    val refreshing = state.sync == CalendarSync.Running
+    val syncResult = (state.sync as? CalendarSync.Finished)?.result
+
     val snackbarHostState = remember { SnackbarHostState() }
     val demoFailure = stringResource(R.string.demo_failed)
-    LaunchedEffect(demoFailed) {
-        if (demoFailed) {
+    LaunchedEffect(state.demoFailed) {
+        if (state.demoFailed) {
             snackbarHostState.showSnackbar(demoFailure)
             onDemoFailureShown()
         }
@@ -150,7 +150,7 @@ fun CalendarScreen(
                 .pullToRefresh(
                     isRefreshing = refreshing,
                     state = pullState,
-                    enabled = state != CalendarUiState.NoData,
+                    enabled = content != CalendarContent.NoData,
                     onRefresh = onRefresh,
                 ),
         ) {
@@ -160,25 +160,25 @@ fun CalendarScreen(
                     .verticalScroll(rememberScrollState())
                     .heightIn(min = maxHeight),
             ) {
-                if (syncStopped) {
+                if (state.syncStopped) {
                     SyncStoppedBanner(onFixClick = onHealthConnectClick)
                 }
 
-                when (state) {
+                when (content) {
                     // The month row is hidden, not disabled: there is no calendar to page yet.
-                    CalendarUiState.NoData -> NoDataState(
+                    CalendarContent.NoData -> NoDataState(
                         onImportClick = onImportClick,
                         onHealthConnectClick = onHealthConnectClick,
                         onDemoClick = onDemoClick,
                     )
 
-                    is CalendarUiState.Failed -> {
-                        MonthRow(month = state.month)
+                    is CalendarContent.Failed -> {
+                        MonthRow(month = content.month)
                         LoadErrorState(onRetry = onRetry, modifier = Modifier.weight(1f))
                     }
 
-                    is CalendarUiState.Calendar -> MonthPager(
-                        state = state,
+                    is CalendarContent.Calendar -> MonthPager(
+                        state = content,
                         anchor = anchor,
                         onMonthSettled = onMonthSettled,
                         onDaySelected = onDaySelected,
@@ -214,7 +214,7 @@ private fun VibrateAtThreshold(state: PullToRefreshState, refreshing: Boolean) {
 /** The months, one page each, with the row that names and moves them. */
 @Composable
 private fun MonthPager(
-    state: CalendarUiState.Calendar,
+    state: CalendarContent.Calendar,
     anchor: YearMonth,
     onMonthSettled: (YearMonth) -> Unit,
     onDaySelected: (LocalDate) -> Unit,
