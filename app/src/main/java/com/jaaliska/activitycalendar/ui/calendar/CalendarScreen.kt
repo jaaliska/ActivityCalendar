@@ -28,6 +28,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -35,6 +36,7 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshState
 import androidx.compose.material3.pulltorefresh.pullToRefresh
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
+import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -56,7 +58,10 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
@@ -412,27 +417,49 @@ private fun MonthName(month: YearMonth) {
     }
 }
 
-/** Above the month while Health Connect has stopped filling it: what happened, and where to fix it. */
+/**
+ * Above the month while Health Connect has stopped filling it: what happened, and where to fix it.
+ * Swiping it away to either side calls [onClose].
+ */
 @Composable
 private fun SyncStoppedBanner(onFixClick: () -> Unit, onCloseClick: () -> Unit) {
-    Banner(icon = R.drawable.ic_sync_disabled, onClick = onFixClick, onClose = onCloseClick) {
-        TextWithTrailing(
-            modifier = Modifier.weight(1f),
-            text = {
-                Text(
-                    text = stringResource(R.string.calendar_sync_banner),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+    val closeLabel = stringResource(R.string.action_close)
+    SwipeToDismissBox(
+        state = rememberSwipeToDismissBoxState(positionalThreshold = { width -> width / 2 }),
+        backgroundContent = {},
+        onDismiss = { onCloseClick() },
+    ) {
+        Banner(
+            icon = R.drawable.ic_sync_disabled,
+            onClick = onFixClick,
+            // A screen reader cannot swipe the banner, so it gets the same as an action.
+            modifier = Modifier.semantics {
+                customActions = listOf(
+                    CustomAccessibilityAction(closeLabel) {
+                        onCloseClick()
+                        true
+                    },
                 )
             },
-            trailing = {
-                Text(
-                    text = stringResource(R.string.calendar_sync_banner_action),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary,
-                )
-            },
-        )
+        ) {
+            TextWithTrailing(
+                modifier = Modifier.weight(1f),
+                text = {
+                    Text(
+                        text = stringResource(R.string.calendar_sync_banner),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    )
+                },
+                trailing = {
+                    Text(
+                        text = stringResource(R.string.calendar_sync_banner_action),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                },
+            )
+        }
     }
 }
 
@@ -455,31 +482,22 @@ private fun HistoryStart(start: LocalDate, onImportClick: () -> Unit) {
     }
 }
 
-/**
- * The plaque the calendar says things with: an icon, the message and a way to act on it.
- * With [onClose] it also gets a button that dismisses it.
- */
+/** The plaque the calendar says things with: an icon, the message and a way to act on it. */
 @Composable
 private fun Banner(
     @DrawableRes icon: Int,
     onClick: () -> Unit,
-    onClose: (() -> Unit)? = null,
+    modifier: Modifier = Modifier,
     content: @Composable RowScope.() -> Unit,
 ) {
     Row(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 8.dp)
             .clip(BANNER_SHAPE)
             .background(MaterialTheme.colorScheme.primaryContainer)
             .clickable(onClick = onClick)
-            // The close button brings its own space around the cross.
-            .padding(
-                start = 16.dp,
-                end = if (onClose == null) 16.dp else 4.dp,
-                top = if (onClose == null) 12.dp else 4.dp,
-                bottom = if (onClose == null) 12.dp else 4.dp,
-            ),
+            .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -490,16 +508,6 @@ private fun Banner(
             modifier = Modifier.size(20.dp),
         )
         content()
-        if (onClose != null) {
-            IconButton(onClick = onClose) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_close),
-                    contentDescription = stringResource(R.string.action_close),
-                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                    modifier = Modifier.size(20.dp),
-                )
-            }
-        }
     }
 }
 
