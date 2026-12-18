@@ -1,5 +1,6 @@
 package com.jaaliska.activitycalendar.ui.calendar
 
+import android.view.HapticFeedbackConstants
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -30,6 +31,10 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
+import androidx.compose.material3.pulltorefresh.PullToRefreshState
+import androidx.compose.material3.pulltorefresh.pullToRefresh
+import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -37,6 +42,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -47,6 +53,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -55,12 +62,14 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.jaaliska.activitycalendar.R
+import com.jaaliska.activitycalendar.domain.usecase.SyncResult
 import com.jaaliska.activitycalendar.ui.UI_DATE
 import com.jaaliska.activitycalendar.ui.UI_MONTH
 import com.jaaliska.activitycalendar.ui.components.FittedText
 import com.jaaliska.activitycalendar.ui.components.wholeWordsStyle
 import com.jaaliska.activitycalendar.ui.components.OnResume
 import com.jaaliska.activitycalendar.ui.components.TextWithTrailing
+import com.jaaliska.activitycalendar.ui.components.syncOutcomeMessage
 import com.jaaliska.activitycalendar.ui.components.WhileResumed
 import kotlinx.coroutines.launch
 import java.time.LocalDate
@@ -74,6 +83,8 @@ fun CalendarScreen(
     anchor: YearMonth,
     syncStopped: Boolean,
     demoFailed: Boolean,
+    refreshing: Boolean,
+    syncResult: SyncResult?,
     onMonthSettled: (YearMonth) -> Unit,
     onDaySelected: (LocalDate) -> Unit,
     onTodayClick: () -> Unit,
@@ -83,6 +94,8 @@ fun CalendarScreen(
     onDemoClick: () -> Unit,
     onDemoFailureShown: () -> Unit,
     onRetry: () -> Unit,
+    onRefresh: () -> Unit,
+    onSyncResultShown: () -> Unit,
     onScreenResumed: () -> Unit,
     keepTodayCurrent: suspend () -> Unit,
     modifier: Modifier = Modifier,
@@ -96,6 +109,18 @@ fun CalendarScreen(
         if (demoFailed) {
             snackbarHostState.showSnackbar(demoFailure)
             onDemoFailureShown()
+        }
+    }
+    val syncMessage = when (syncResult) {
+        null -> null
+        is SyncResult.Synced -> syncOutcomeMessage(syncResult.added, syncResult.removed)
+        SyncResult.NotConnected -> stringResource(R.string.calendar_sync_not_connected)
+        is SyncResult.Failed -> stringResource(R.string.health_connect_failed_status)
+    }
+    LaunchedEffect(syncResult) {
+        if (syncMessage != null) {
+            snackbarHostState.showSnackbar(syncMessage)
+            onSyncResultShown()
         }
     }
 
@@ -116,7 +141,19 @@ fun CalendarScreen(
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { innerPadding ->
-        BoxWithConstraints(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
+        val pullState = rememberPullToRefreshState()
+        VibrateAtThreshold(pullState, refreshing)
+        BoxWithConstraints(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .pullToRefresh(
+                    isRefreshing = refreshing,
+                    state = pullState,
+                    enabled = state != CalendarUiState.NoData,
+                    onRefresh = onRefresh,
+                ),
+        ) {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -150,7 +187,27 @@ fun CalendarScreen(
                     )
                 }
             }
+            PullToRefreshDefaults.Indicator(
+                state = pullState,
+                isRefreshing = refreshing,
+                modifier = Modifier.align(Alignment.TopCenter),
+            )
         }
+    }
+}
+
+/** A short vibration when the pull has gone far enough that letting go will refresh. */
+@Composable
+private fun VibrateAtThreshold(state: PullToRefreshState, refreshing: Boolean) {
+    val view = LocalView.current
+    val isRefreshing by rememberUpdatedState(refreshing)
+    LaunchedEffect(state) {
+        snapshotFlow { state.distanceFraction >= 1f }
+            .collect { reached ->
+                if (reached && !isRefreshing) {
+                    view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+                }
+            }
     }
 }
 

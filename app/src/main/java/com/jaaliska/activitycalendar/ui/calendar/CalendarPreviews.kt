@@ -83,6 +83,8 @@ private fun LandscapePreview() {
             anchor = YearMonth.of(2026, 9),
             syncStopped = false,
             demoFailed = false,
+            refreshing = false,
+            syncResult = null,
             onMonthSettled = {},
             onDaySelected = {},
             onTodayClick = {},
@@ -92,6 +94,8 @@ private fun LandscapePreview() {
             onDemoClick = {},
             onDemoFailureShown = {},
             onRetry = {},
+            onRefresh = {},
+            onSyncResultShown = {},
             onScreenResumed = {},
             keepTodayCurrent = {},
         )

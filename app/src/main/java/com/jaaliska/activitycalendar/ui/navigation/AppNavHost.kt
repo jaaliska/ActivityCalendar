@@ -42,18 +42,23 @@ fun AppNavHost(
                         repository = container.activityRepository,
                         getHealthConnectStatus = container.getHealthConnectStatus,
                         loadDemoData = container.loadDemoData,
+                        syncHealthConnect = container.syncHealthConnect,
                     )
                 },
             )
             val calendarState by calendarViewModel.state.collectAsState()
             val syncStopped by calendarViewModel.syncStopped.collectAsState()
             val demoFailed by calendarViewModel.demoFailed.collectAsState()
+            val refreshing by calendarViewModel.refreshing.collectAsState()
+            val syncResult by calendarViewModel.syncResult.collectAsState()
 
             CalendarScreen(
                 state = calendarState,
                 anchor = calendarViewModel.anchor,
                 syncStopped = syncStopped,
                 demoFailed = demoFailed,
+                refreshing = refreshing,
+                syncResult = syncResult,
                 onMonthSettled = calendarViewModel::showMonth,
                 onDaySelected = calendarViewModel::selectDay,
                 onTodayClick = calendarViewModel::clearDaySelection,
@@ -63,6 +68,8 @@ fun AppNavHost(
                 onDemoClick = calendarViewModel::loadDemo,
                 onDemoFailureShown = calendarViewModel::demoFailureShown,
                 onRetry = calendarViewModel::retry,
+                onRefresh = calendarViewModel::sync,
+                onSyncResultShown = calendarViewModel::syncResultShown,
                 onScreenResumed = calendarViewModel::refreshSyncStatus,
                 keepTodayCurrent = calendarViewModel::keepTodayCurrent,
             )

@@ -13,7 +13,10 @@ import com.jaaliska.activitycalendar.domain.usecase.MonthActivities
 import com.jaaliska.activitycalendar.domain.usecase.ObserveCalendarMonths
 import com.jaaliska.activitycalendar.domain.usecase.ObserveRecentSummary
 import com.jaaliska.activitycalendar.domain.usecase.PeriodSummary
+import com.jaaliska.activitycalendar.domain.usecase.SyncHealthConnect
+import com.jaaliska.activitycalendar.domain.usecase.SyncResult
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -47,6 +50,7 @@ class CalendarViewModel(
     private val repository: ActivityRepository,
     private val getHealthConnectStatus: GetHealthConnectStatus,
     private val loadDemoData: LoadDemoData,
+    private val syncHealthConnect: SyncHealthConnect,
     private val clock: Clock = DeviceClock,
 ) : ViewModel() {
 
@@ -81,8 +85,39 @@ class CalendarViewModel(
     /** Health Connect used to fill the calendar and no longer does; the screen says so on top. */
     val syncStopped: StateFlow<Boolean> = _syncStopped.asStateFlow()
 
+    private val _refreshing = MutableStateFlow(false)
+
+    /** A synchronisation started by pulling the calendar down is running. */
+    val refreshing: StateFlow<Boolean> = _refreshing.asStateFlow()
+
+    private val _syncResult = MutableStateFlow<SyncResult?>(null)
+
+    /** How that synchronisation ended, until the screen has told the user. */
+    val syncResult: StateFlow<SyncResult?> = _syncResult.asStateFlow()
+
     init {
         refreshSyncStatus()
+    }
+
+    /** Reads Health Connect now; does nothing while the previous call is still running. */
+    fun sync() {
+        if (_refreshing.value) return
+        _refreshing.value = true
+        _syncResult.value = null
+        viewModelScope.launch {
+            val result = coroutineScope {
+                launch { delay(MIN_REFRESH_MILLIS) }
+                syncHealthConnect()
+            }
+            _syncResult.value = result
+            _refreshing.value = false
+            if (result !is SyncResult.Failed) refreshSyncStatus()
+        }
+    }
+
+    /** The screen has told the user how the synchronisation went. */
+    fun syncResultShown() {
+        _syncResult.value = null
     }
 
     /** Asks again whether synchronisation still works: permissions change outside the app. */
@@ -248,5 +283,6 @@ class CalendarViewModel(
     private companion object {
         const val STOP_TIMEOUT_MILLIS = 5_000L
         const val SLOW_READ_MILLIS = 200L
+        const val MIN_REFRESH_MILLIS = 1_000L
     }
 }
