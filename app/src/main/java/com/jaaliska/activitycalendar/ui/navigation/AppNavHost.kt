@@ -1,10 +1,14 @@
 package com.jaaliska.activitycalendar.ui.navigation
 
+import android.app.Activity
+import androidx.activity.compose.LocalActivity
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -27,6 +31,7 @@ fun AppNavHost(
     modifier: Modifier = Modifier,
 ) {
     val navController = rememberNavController()
+    val activity = LocalActivity.current
 
     NavHost(
         navController = navController,
@@ -88,7 +93,7 @@ fun AppNavHost(
 
             SettingsScreen(
                 state = state,
-                onBack = { navController.popBackStack() },
+                onBack = dropUnlessResumed { navController.goBack(activity) },
                 onImportClick = { navController.navigate(Destination.IMPORT.route) },
                 onHealthConnectClick = { navController.navigate(Destination.HEALTH_CONNECT.route) },
                 onColorSchemeClick = settingsViewModel::selectColorScheme,
@@ -114,7 +119,7 @@ fun AppNavHost(
             ImportScreen(
                 state = importState,
                 onFilePicked = importViewModel::import,
-                onBack = { navController.popBackStack() },
+                onBack = dropUnlessResumed { navController.goBack(activity) },
             )
         }
         composable(Destination.HEALTH_CONNECT.route) {
@@ -138,8 +143,13 @@ fun AppNavHost(
                 onSyncOutcomeShown = healthConnectViewModel::syncOutcomeShown,
                 onScreenResumed = healthConnectViewModel::refresh,
                 onImportClick = { navController.navigate(Destination.IMPORT.route) },
-                onBack = { navController.popBackStack() },
+                onBack = dropUnlessResumed { navController.goBack(activity) },
             )
         }
     }
+}
+
+/** Returns to the previous screen, or closes [activity] when there is none. */
+private fun NavController.goBack(activity: Activity?) {
+    if (previousBackStackEntry == null) activity?.finish() else popBackStack()
 }
