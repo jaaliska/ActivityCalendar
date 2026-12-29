@@ -30,7 +30,7 @@ import com.jaaliska.activitycalendar.ui.components.TextWithTrailing
 
 /**
  * What the first run shows in place of the grid: the two ways of getting data, equal in weight,
- * and a quieter third one for whoever has neither a watch nor an export.
+ * and a quieter third one for whoever has no workouts to bring.
  */
 @Composable
 fun NoDataState(
@@ -54,17 +54,17 @@ fun NoDataState(
 
         Spacer(Modifier.height(40.dp))
         WayRow(
-            icon = R.drawable.ic_folder_open,
-            title = stringResource(R.string.first_run_import_title),
-            subtitle = stringResource(R.string.first_run_import_subtitle),
-            onClick = onImportClick,
-        )
-        Spacer(Modifier.height(8.dp))
-        WayRow(
             icon = R.drawable.ic_sync,
             title = stringResource(R.string.first_run_health_connect_title),
             subtitle = stringResource(R.string.first_run_health_connect_subtitle),
             onClick = onHealthConnectClick,
+        )
+        Spacer(Modifier.height(8.dp))
+        WayRow(
+            icon = R.drawable.ic_folder_open,
+            title = stringResource(R.string.first_run_import_title),
+            subtitle = stringResource(R.string.first_run_import_subtitle),
+            onClick = onImportClick,
         )
 
         Spacer(Modifier.height(32.dp))
