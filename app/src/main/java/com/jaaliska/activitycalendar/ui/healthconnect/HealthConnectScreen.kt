@@ -197,48 +197,10 @@ private fun NotConnected(canAsk: Boolean, onConnect: () -> Unit, onOpenSettings:
 @Composable
 private fun NotAvailable(canInstall: Boolean, onImportClick: () -> Unit, onInstall: () -> Unit) {
     StatusHeading(icon = R.drawable.ic_sync_disabled, text = stringResource(R.string.health_connect_unavailable_status))
-    Explanation(stringResource(R.string.health_connect_unavailable_explanation))
-    Card {
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Icon(
-                painter = painterResource(R.drawable.ic_warning),
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(20.dp),
-            )
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(
-                    text = stringResource(R.string.health_connect_unavailable_warning_title),
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.Medium,
-                )
-                Text(
-                    text = stringResource(R.string.health_connect_unavailable_warning),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-    }
-    Card {
-        Text(
-            text = stringResource(R.string.health_connect_history_now_title),
-            style = MaterialTheme.typography.bodyMedium,
-            fontWeight = FontWeight.Medium,
-        )
-        Text(
-            text = stringResource(R.string.health_connect_history_now_explanation),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(top = 4.dp),
-        )
-        ActionButton(
-            text = stringResource(R.string.health_connect_import_csv),
-            onClick = onImportClick,
-            modifier = Modifier.padding(top = 16.dp),
-        )
-    }
+    Explanation(stringResource(R.string.health_connect_unavailable_csv))
+    ActionButton(text = stringResource(R.string.health_connect_import_csv), onClick = onImportClick)
     if (canInstall) {
+        Explanation(stringResource(R.string.health_connect_unavailable_install))
         QuietLink(text = stringResource(R.string.health_connect_install), onClick = onInstall)
     }
 }
@@ -407,15 +369,15 @@ private fun NoWorkouts(onCheckAgain: () -> Unit, onOpenGarmin: (() -> Unit)?) {
     Explanation(stringResource(R.string.health_connect_no_workouts_explanation))
     CheckItem(
         number = 1,
-        title = stringResource(R.string.health_connect_check_garmin_title),
-        explanation = stringResource(R.string.health_connect_check_garmin_explanation),
+        title = stringResource(R.string.health_connect_check_app_title),
+        explanation = stringResource(R.string.health_connect_check_app_explanation),
         link = stringResource(R.string.health_connect_open_garmin).takeIf { onOpenGarmin != null },
         onLinkClick = onOpenGarmin,
     )
     CheckItem(
         number = 2,
-        title = stringResource(R.string.health_connect_check_watch_title),
-        explanation = stringResource(R.string.health_connect_check_watch_explanation),
+        title = stringResource(R.string.health_connect_check_delay_title),
+        explanation = stringResource(R.string.health_connect_check_delay_explanation),
     )
     ActionButton(
         text = stringResource(R.string.health_connect_check_again),

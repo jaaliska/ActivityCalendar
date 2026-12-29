@@ -14,6 +14,6 @@ sealed interface ImportUiState {
     data class Failed(val fileName: String, val reason: Reason) : ImportUiState {
 
         /** Why the file could not be imported. */
-        enum class Reason { NOT_A_GARMIN_EXPORT, UNREADABLE }
+        enum class Reason { UNSUPPORTED_FORMAT, UNREADABLE }
     }
 }

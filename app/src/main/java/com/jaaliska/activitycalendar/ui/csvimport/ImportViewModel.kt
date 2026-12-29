@@ -45,7 +45,7 @@ class ImportViewModel(
 
     private fun Throwable.toReason(): ImportUiState.Failed.Reason =
         if (this is IllegalArgumentException) {
-            ImportUiState.Failed.Reason.NOT_A_GARMIN_EXPORT
+            ImportUiState.Failed.Reason.UNSUPPORTED_FORMAT
         } else {
             ImportUiState.Failed.Reason.UNREADABLE
         }

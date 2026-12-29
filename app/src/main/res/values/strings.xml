@@ -349,7 +349,7 @@
         <item quantity="other">%1$d Workouts</item>
     </plurals>
     <string name="first_run_title">No workouts yet</string>
-    <string name="first_run_import_title">Import history from Garmin CSV</string>
+    <string name="first_run_import_title">Import history from CSV</string>
     <string name="first_run_import_subtitle">All your past workouts at once</string>
     <string name="first_run_health_connect_title">Connect Health Connect</string>
     <string name="first_run_health_connect_subtitle">New workouts appear automatically</string>
@@ -358,7 +358,7 @@
     <string name="settings_section_data">Data</string>
     <string name="settings_section_appearance">Appearance</string>
     <string name="settings_section_about">About</string>
-    <string name="settings_import_title">Import from Garmin CSV</string>
+    <string name="settings_import_title">Import from CSV</string>
     <string name="settings_import_last">Last import: %1$s</string>
     <string name="settings_import_never">No imports yet</string>
     <string name="settings_health_connect_title">Health Connect</string>
@@ -404,7 +404,10 @@
     <string name="contact_subject">Activity Calendar feedback</string>
     <string name="contact_details">App version: %1$s (%2$d)\nAndroid %3$s\nPhone: %4$s</string>
 
-    <string name="import_intro">Add your past workouts from a CSV file exported on Garmin Connect.</string>
+    <string name="import_intro">Add past workouts from a CSV file.</string>
+    <string name="import_supported_formats">Supported formats:</string>
+    <string name="import_format_own_export">Activity Calendar (your exported history)</string>
+    <string name="import_format_garmin_connect">Garmin Connect</string>
     <string name="import_choose_file">Choose file</string>
     <string name="import_choose_another_file">Choose another file</string>
     <string name="import_reading">Reading file\u2026</string>
@@ -413,7 +416,7 @@
     <string name="import_duplicates">Duplicates</string>
     <string name="import_skipped">Skipped</string>
     <string name="import_period">%1$s \u2013 %2$s</string>
-    <string name="import_error_not_garmin">This file doesn\'t look like a Garmin export</string>
+    <string name="import_error_unsupported">This file isn\'t supported</string>
     <string name="import_error_unreadable">This file could not be read</string>
     <string name="import_error_unchanged">Nothing was changed.</string>
     <string name="import_error_columns">Expected columns for date, activity type and duration were not found.</string>
@@ -430,10 +433,10 @@
     <string name="instruction_warning_english">English Garmin Connect interface only \u2014 column names in other languages aren\'t recognised.</string>
 
     <string name="health_connect_not_connected_status">Not connected</string>
-    <string name="health_connect_not_connected_explanation">Garmin Connect writes your workouts to Health Connect, the health storage built into Android. Connecting lets this app read them and fill your calendar by itself. Nothing is sent anywhere \u2014 all data stays on this phone.</string>
+    <string name="health_connect_not_connected_explanation">Health Connect is Android\'s storage for health data. Apps can save your workouts there. Connecting lets this app read them and fill your calendar by itself. Nothing is sent anywhere \u2014 all data stays on this phone.</string>
     <string name="health_connect_permissions_title">Android will ask for permission to read</string>
     <string name="health_connect_permission_workouts">workouts and their duration</string>
-    <string name="health_connect_permission_distance">distance in kilometres</string>
+    <string name="health_connect_permission_distance">distance</string>
     <string name="health_connect_permission_history">data older than 30 days</string>
     <string name="health_connect_permission_background">reading in the background \u2014 optional</string>
     <string name="health_connect_permission_background_note">Without background reading the app still works: it updates every time you open it.</string>
@@ -442,13 +445,10 @@
     <string name="health_connect_open_settings">Open Health Connect settings</string>
 
     <string name="health_connect_unavailable_status">Not available on this phone</string>
-    <string name="health_connect_unavailable_explanation">Health Connect isn\'t installed. On Android 13 and older it comes as a separate app.</string>
-    <string name="health_connect_unavailable_warning_title">Installing it may not help</string>
-    <string name="health_connect_unavailable_warning">Garmin Connect writes to Health Connect only on Android 14 and newer. On this phone automatic sync will stay empty even after installing.</string>
-    <string name="health_connect_history_now_title">Get your history now</string>
-    <string name="health_connect_history_now_explanation">A CSV export from Garmin Connect works on any Android version.</string>
+    <string name="health_connect_unavailable_csv">You can add past workouts from a CSV file.</string>
+    <string name="health_connect_unavailable_install">Or try installing Health Connect: some apps can save workouts to it.</string>
     <string name="health_connect_import_csv">Import history from CSV</string>
-    <string name="health_connect_install">Install Health Connect anyway</string>
+    <string name="health_connect_install">Install Health Connect</string>
 
     <string name="health_connect_syncing_status">Syncing\u2026</string>
     <string name="health_connect_syncing_explanation">Reading workouts from Health Connect.</string>
@@ -477,11 +477,11 @@
 
     <string name="health_connect_no_workouts_status">Connected, but no workouts found</string>
     <string name="health_connect_no_workouts_explanation">The connection works. Health Connect has no workouts to read yet \u2014 two things to check.</string>
-    <string name="health_connect_check_garmin_title">Health Connect is off in Garmin Connect</string>
-    <string name="health_connect_check_garmin_explanation">Open Garmin Connect and turn Health Connect on in its settings.</string>
+    <string name="health_connect_check_app_title">No app is sharing workouts with Health Connect</string>
+    <string name="health_connect_check_app_explanation">Check that the app you record workouts with is connected to Health Connect.</string>
     <string name="health_connect_open_garmin">Open Garmin Connect</string>
-    <string name="health_connect_check_watch_title">Your watch hasn\'t synced yet</string>
-    <string name="health_connect_check_watch_explanation">Workouts reach Health Connect only after the watch syncs with Garmin Connect.</string>
+    <string name="health_connect_check_delay_title">Your workouts haven\'t arrived yet</string>
+    <string name="health_connect_check_delay_explanation">Apps can pass workouts to Health Connect with a delay. Check again later.</string>
     <string name="health_connect_check_again">Check again</string>
 
     <string name="health_connect_failed_status">Last sync failed</string>
