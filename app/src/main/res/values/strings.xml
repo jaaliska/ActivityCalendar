@@ -406,6 +406,7 @@
 
     <string name="import_intro">Add past workouts from a CSV file.</string>
     <string name="import_supported_formats">Supported formats:</string>
+    <string name="import_format_own_export">Activity Calendar (your exported history)</string>
     <string name="import_format_garmin_connect">Garmin Connect</string>
     <string name="import_choose_file">Choose file</string>
     <string name="import_choose_another_file">Choose another file</string>

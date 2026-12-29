@@ -114,11 +114,16 @@ private fun Intro() {
             style = MaterialTheme.typography.bodyMedium,
         )
         SUPPORTED_FORMATS.forEach { format ->
-            Text(
-                text = "\u2022 " + stringResource(format),
-                style = MaterialTheme.typography.bodyMedium,
+            Row(
                 modifier = Modifier.padding(start = 8.dp),
-            )
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text(text = "\u2022", style = MaterialTheme.typography.bodyMedium)
+                Text(
+                    text = stringResource(format),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
         }
     }
 }
@@ -470,7 +475,10 @@ private const val DISABLED_ALPHA = 0.5f
 private val STACK_GAP = 12.dp
 
 /** Names of the CSV formats the import can read, in the order the screen lists them. */
-private val SUPPORTED_FORMATS = listOf(R.string.import_format_garmin_connect)
+private val SUPPORTED_FORMATS = listOf(
+    R.string.import_format_own_export,
+    R.string.import_format_garmin_connect,
+)
 
 /** File providers disagree on how a `.csv` is typed, so the picker accepts all of these. */
 private val CSV_MIME_TYPES = arrayOf(
