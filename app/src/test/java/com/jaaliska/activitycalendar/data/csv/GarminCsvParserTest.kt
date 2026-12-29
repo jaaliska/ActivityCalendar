@@ -98,6 +98,24 @@ class GarminCsvParserTest {
     }
 
     @Test
+    fun `a header with a repeated column is refused`() {
+        val repeated = "Date,Time,Time\r\n2026-08-18 09:05:52,00:10:00,00:10:00\r\n"
+
+        assertThrows(IllegalArgumentException::class.java) {
+            parser.parse(repeated.byteInputStream())
+        }
+    }
+
+    @Test
+    fun `text after a closing quote is refused`() {
+        val badlyQuoted = "Date,Time\r\n\"2026-08-18 09:05:52\"x,00:10:00\r\n"
+
+        assertThrows(IllegalArgumentException::class.java) {
+            parser.parse(badlyQuoted.byteInputStream())
+        }
+    }
+
+    @Test
     fun `an empty file yields nothing`() {
         val empty = "".byteInputStream()
 

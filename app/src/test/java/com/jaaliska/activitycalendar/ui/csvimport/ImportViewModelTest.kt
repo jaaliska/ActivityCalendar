@@ -103,11 +103,23 @@ class ImportViewModelTest {
         viewModel.import(uri)
 
         assertEquals(
-            ImportUiState.Failed("export.csv", ImportUiState.Failed.Reason.NOT_A_GARMIN_EXPORT),
+            ImportUiState.Failed("export.csv", ImportUiState.Failed.Reason.UNSUPPORTED_FORMAT),
             viewModel.finished(),
         )
         assertTrue(repository.getMonth(YearMonth.of(2026, 8)).isEmpty())
         assertEquals(null, importHistory.lastImport.first())
+    }
+
+    @Test
+    fun `a file with a repeated column is reported as unsupported`() = runTest(dispatcher) {
+        val viewModel = viewModelReading("Date,Name,Name\r\n1,2,3\r\n".byteInputStream())
+
+        viewModel.import(uri)
+
+        assertEquals(
+            ImportUiState.Failed("export.csv", ImportUiState.Failed.Reason.UNSUPPORTED_FORMAT),
+            viewModel.finished(),
+        )
     }
 
     @Test

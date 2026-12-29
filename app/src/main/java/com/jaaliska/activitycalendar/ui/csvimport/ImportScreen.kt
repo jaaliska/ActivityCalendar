@@ -297,11 +297,11 @@ private fun SkippedNote(count: Int) {
 @Composable
 private fun ErrorCard(state: ImportUiState.Failed) {
     val title = when (state.reason) {
-        ImportUiState.Failed.Reason.NOT_A_GARMIN_EXPORT -> R.string.import_error_unsupported
+        ImportUiState.Failed.Reason.UNSUPPORTED_FORMAT -> R.string.import_error_unsupported
         ImportUiState.Failed.Reason.UNREADABLE -> R.string.import_error_unreadable
     }
     val explanation = when (state.reason) {
-        ImportUiState.Failed.Reason.NOT_A_GARMIN_EXPORT -> R.string.import_error_columns
+        ImportUiState.Failed.Reason.UNSUPPORTED_FORMAT -> R.string.import_error_columns
         ImportUiState.Failed.Reason.UNREADABLE -> R.string.import_error_open
     }
     Card {

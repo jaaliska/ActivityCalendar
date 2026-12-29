@@ -3,6 +3,7 @@ package com.jaaliska.activitycalendar.data.csv
 import com.github.doyaaaaaken.kotlincsv.dsl.context.ExcessFieldsRowBehaviour
 import com.github.doyaaaaaken.kotlincsv.dsl.context.InsufficientFieldsRowBehaviour
 import com.github.doyaaaaaken.kotlincsv.dsl.csvReader
+import com.github.doyaaaaaken.kotlincsv.util.MalformedCSVException
 import com.jaaliska.activitycalendar.domain.Activity
 import com.jaaliska.activitycalendar.domain.ActivityFileParser
 import com.jaaliska.activitycalendar.domain.ActivitySourceType
@@ -19,7 +20,13 @@ import kotlin.math.roundToLong
 /** Reads the CSV that the Garmin Connect website exports from its Activities tab. */
 class GarminCsvParser : ActivityFileParser {
 
-    override fun parse(input: InputStream): ParsedActivities {
+    override fun parse(input: InputStream): ParsedActivities = try {
+        readActivities(input)
+    } catch (malformed: MalformedCSVException) {
+        throw IllegalArgumentException("not a well-formed CSV", malformed)
+    }
+
+    private fun readActivities(input: InputStream): ParsedActivities {
         val activities = mutableListOf<Activity>()
         val skipped = mutableListOf<SkippedRow>()
         val stream = input.buffered()
