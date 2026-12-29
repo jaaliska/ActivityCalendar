@@ -71,11 +71,7 @@ fun ImportScreen(
                 .padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text(
-                text = stringResource(R.string.import_intro),
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.padding(top = 8.dp),
-            )
+            Intro()
 
             ChooseFileButton(
                 label = if (state is ImportUiState.Failed) {
@@ -98,6 +94,30 @@ fun ImportScreen(
                 expanded = instructionExpanded,
                 enabled = state !is ImportUiState.Running,
                 onToggle = { instructionExpanded = !instructionExpanded },
+            )
+        }
+    }
+}
+
+@Composable
+private fun Intro() {
+    Column(
+        modifier = Modifier.padding(top = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Text(
+            text = stringResource(R.string.import_intro),
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        Text(
+            text = stringResource(R.string.import_supported_formats),
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        SUPPORTED_FORMATS.forEach { format ->
+            Text(
+                text = "\u2022 " + stringResource(format),
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.padding(start = 8.dp),
             )
         }
     }
@@ -277,7 +297,7 @@ private fun SkippedNote(count: Int) {
 @Composable
 private fun ErrorCard(state: ImportUiState.Failed) {
     val title = when (state.reason) {
-        ImportUiState.Failed.Reason.NOT_A_GARMIN_EXPORT -> R.string.import_error_not_garmin
+        ImportUiState.Failed.Reason.NOT_A_GARMIN_EXPORT -> R.string.import_error_unsupported
         ImportUiState.Failed.Reason.UNREADABLE -> R.string.import_error_unreadable
     }
     val explanation = when (state.reason) {
@@ -448,6 +468,9 @@ private val INSTRUCTION_WARNINGS = listOf(
 
 private const val DISABLED_ALPHA = 0.5f
 private val STACK_GAP = 12.dp
+
+/** Names of the CSV formats the import can read, in the order the screen lists them. */
+private val SUPPORTED_FORMATS = listOf(R.string.import_format_garmin_connect)
 
 /** File providers disagree on how a `.csv` is typed, so the picker accepts all of these. */
 private val CSV_MIME_TYPES = arrayOf(
