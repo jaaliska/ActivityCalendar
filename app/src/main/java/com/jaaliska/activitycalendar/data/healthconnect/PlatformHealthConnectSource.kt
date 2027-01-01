@@ -2,6 +2,7 @@ package com.jaaliska.activitycalendar.data.healthconnect
 
 import android.content.Context
 import androidx.health.connect.client.HealthConnectClient
+import androidx.health.connect.client.HealthConnectFeatures
 import androidx.health.connect.client.changes.UpsertionChange
 import androidx.health.connect.client.permission.HealthPermission
 import androidx.health.connect.client.records.DistanceRecord
@@ -26,14 +27,20 @@ class PlatformHealthConnectSource(
 
     override val sourceType: ActivitySourceType = ActivitySourceType.HEALTH_CONNECT
 
-    private val requiredPermissions: Set<String> = setOf(
-        HealthPermission.getReadPermission(ExerciseSessionRecord::class),
-        HealthPermission.getReadPermission(DistanceRecord::class),
-        HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY,
-    )
+    private val requiredPermissions: Set<String>
+        get() = buildSet {
+            add(HealthPermission.getReadPermission(ExerciseSessionRecord::class))
+            add(HealthPermission.getReadPermission(DistanceRecord::class))
+            if (supportsHistory()) add(HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY)
+        }
 
-    override val permissions: Set<String> =
-        requiredPermissions + HealthPermission.PERMISSION_READ_HEALTH_DATA_IN_BACKGROUND
+    override val permissions: Set<String>
+        get() = buildSet {
+            addAll(requiredPermissions)
+            if (supportsBackgroundReading()) {
+                add(HealthPermission.PERMISSION_READ_HEALTH_DATA_IN_BACKGROUND)
+            }
+        }
 
     override val typeMappingVersion: Int = HEALTH_CONNECT_TYPE_MAPPING_VERSION
 
@@ -47,6 +54,17 @@ class PlatformHealthConnectSource(
 
             else -> HealthConnectAvailability.UNSUPPORTED
         }
+
+    override fun supportsHistory(): Boolean =
+        supports(HealthConnectFeatures.FEATURE_READ_HEALTH_DATA_HISTORY)
+
+    override fun supportsBackgroundReading(): Boolean =
+        supports(HealthConnectFeatures.FEATURE_READ_HEALTH_DATA_IN_BACKGROUND)
+
+    private fun supports(feature: Int): Boolean =
+        availability() == HealthConnectAvailability.AVAILABLE &&
+            client.features.getFeatureStatus(feature) ==
+            HealthConnectFeatures.FEATURE_STATUS_AVAILABLE
 
     override suspend fun hasRequiredPermissions(): Boolean =
         granted().containsAll(requiredPermissions)

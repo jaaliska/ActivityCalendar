@@ -24,11 +24,12 @@ class HealthConnectViewModel(
     private val clock: Clock = Clock.systemDefaultZone(),
 ) : ViewModel() {
 
-    private val _state = MutableStateFlow(HealthConnectUiState(availabilityContent()))
+    private val _state =
+        MutableStateFlow(HealthConnectUiState(availabilityContent()).withFeatures())
     val state: StateFlow<HealthConnectUiState> = _state.asStateFlow()
 
     /** The permissions the connect button asks the system for. */
-    val permissions: Set<String> = source.permissions
+    val permissions: Set<String> get() = source.permissions
 
     init {
         refresh()
@@ -42,7 +43,7 @@ class HealthConnectViewModel(
         viewModelScope.launch {
             if (busy()) return@launch
             val refreshed = currentContent()
-            if (!busy()) _state.update { it.copy(content = refreshed) }
+            if (!busy()) _state.update { it.copy(content = refreshed).withFeatures() }
         }
     }
 
@@ -95,7 +96,7 @@ class HealthConnectViewModel(
                     } else {
                         it.syncOutcome
                     },
-                )
+                ).withFeatures()
             }
         }
     }
@@ -107,6 +108,14 @@ class HealthConnectViewModel(
 
     private fun busy(): Boolean =
         _state.value.content == HealthConnectContent.Syncing || _state.value.refreshing
+
+    private fun HealthConnectUiState.withFeatures(): HealthConnectUiState {
+        if (source.availability() != HealthConnectAvailability.AVAILABLE) return this
+        return copy(
+            historyLimited = !source.supportsHistory(),
+            backgroundSupported = source.supportsBackgroundReading(),
+        )
+    }
 
     private suspend fun currentContent(): HealthConnectContent = when {
         source.availability() != HealthConnectAvailability.AVAILABLE -> availabilityContent()

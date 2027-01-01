@@ -442,6 +442,8 @@
     <string name="health_connect_permission_background_note">Without background reading the app still works: it updates every time you open it.</string>
     <string name="health_connect_connect">Connect</string>
     <string name="health_connect_permissions_in_settings">Android shows that dialog only once. Grant the missing permissions in Health Connect settings. Background reading is optional.</string>
+    <string name="health_connect_permissions_in_settings_foreground">Android shows that dialog only once. Grant the missing permissions in Health Connect settings.</string>
+    <string name="health_connect_history_limited">Your version of Health Connect only shares workouts from the last 30 days before you connect. Older ones can be added from a CSV file.</string>
     <string name="health_connect_open_settings">Open Health Connect settings</string>
 
     <string name="health_connect_unavailable_status">Not available on this phone</string>
@@ -456,6 +458,7 @@
     <string name="health_connect_connected_status">Connected</string>
     <string name="health_connect_connected_explanation">New workouts appear automatically.</string>
     <string name="health_connect_foreground_only">Updates only while the app is open \u2014 background reading isn\'t allowed.</string>
+    <string name="health_connect_updates_on_open">Updates every time you open the app.</string>
     <string name="health_connect_fix_it">Fix it</string>
     <string name="health_connect_last_sync">Last sync %1$s</string>
     <string name="health_connect_sync_now">Sync now</string>
@@ -473,6 +476,7 @@
     <string name="health_connect_sync_added_and_removed">%1$s, %2$s</string>
     <string name="health_connect_rebuild_title">Rebuild from Health Connect?</string>
     <string name="health_connect_rebuild_text">The whole history is read again. Workouts Health Connect no longer has disappear from the calendar; what you imported from CSV stays.</string>
+    <string name="health_connect_rebuild_text_limited">The last 30 days are read again. Workouts from those days that Health Connect no longer has disappear from the calendar; older ones and what you imported from CSV stay.</string>
     <string name="health_connect_rebuild_confirm">Rebuild</string>
 
     <string name="health_connect_no_workouts_status">Connected, but no workouts found</string>

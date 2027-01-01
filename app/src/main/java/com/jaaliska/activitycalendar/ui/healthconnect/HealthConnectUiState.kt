@@ -8,11 +8,15 @@ import java.time.Instant
  * @property content the status of the connection and what goes with it
  * @property refreshing a synchronisation the user started is running over [content]
  * @property syncOutcome how such a synchronisation ended, until the screen has told the user
+ * @property historyLimited this Health Connect cannot share workouts older than 30 days
+ * @property backgroundSupported this Health Connect can be read while the app is closed
  */
 data class HealthConnectUiState(
     val content: HealthConnectContent,
     val refreshing: Boolean = false,
     val syncOutcome: SyncOutcome? = null,
+    val historyLimited: Boolean = false,
+    val backgroundSupported: Boolean = true,
 )
 
 /**

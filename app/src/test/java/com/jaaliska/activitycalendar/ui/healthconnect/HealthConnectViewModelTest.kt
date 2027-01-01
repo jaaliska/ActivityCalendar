@@ -25,6 +25,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -85,6 +86,19 @@ class HealthConnectViewModelTest {
 
         assertEquals(HealthConnectContent.NotAvailable(canInstall = true), state)
     }
+
+    @Test
+    fun `a Health Connect without history or background reading is reported as such`() =
+        runTest(dispatcher) {
+            source.historySupported = false
+            source.backgroundSupported = false
+            val viewModel = viewModel()
+
+            viewModel.settled()
+
+            assertTrue(viewModel.state.value.historyLimited)
+            assertFalse(viewModel.state.value.backgroundSupported)
+        }
 
     @Test
     fun `without every permission the screen asks to connect`() = runTest(dispatcher) {

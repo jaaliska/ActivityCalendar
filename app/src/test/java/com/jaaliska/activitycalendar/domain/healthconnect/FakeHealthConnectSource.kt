@@ -12,6 +12,8 @@ class FakeHealthConnectSource(
     var requiredPermissionsGranted: Boolean = true,
     var backgroundPermissionGranted: Boolean = true,
     var availability: HealthConnectAvailability = HealthConnectAvailability.AVAILABLE,
+    var historySupported: Boolean = true,
+    var backgroundSupported: Boolean = true,
 ) : HealthConnectSource {
 
     override val sourceType: ActivitySourceType = ActivitySourceType.HEALTH_CONNECT
@@ -51,6 +53,12 @@ class FakeHealthConnectSource(
 
     /** What asking about permissions throws, if the test wants that to fail. */
     var permissionFailure: Throwable? = null
+
+    override fun supportsHistory(): Boolean =
+        historySupported && availability == HealthConnectAvailability.AVAILABLE
+
+    override fun supportsBackgroundReading(): Boolean =
+        backgroundSupported && availability == HealthConnectAvailability.AVAILABLE
 
     override suspend fun hasRequiredPermissions(): Boolean =
         permissionFailure?.let { throw it }
