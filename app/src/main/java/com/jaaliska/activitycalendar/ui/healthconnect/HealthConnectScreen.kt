@@ -84,6 +84,13 @@ fun HealthConnectScreen(
     ) { onPermissionsResult() }
     val content = state.content
     val refreshing = state.refreshing
+    val onAllowHistory = {
+        if (state.canAskHistory) {
+            permissionLauncher.launch(permissions)
+        } else {
+            context.openHealthConnectPermissions()
+        }
+    }
     var confirmingRebuild by rememberSaveable { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
 
@@ -91,7 +98,7 @@ fun HealthConnectScreen(
 
     if (confirmingRebuild) {
         RebuildDialog(
-            historyLimited = state.historyLimited,
+            historyLimited = state.historyLimited || state.historyNotAllowed,
             onConfirm = {
                 confirmingRebuild = false
                 onRebuild()
@@ -139,6 +146,8 @@ fun HealthConnectScreen(
                         backgroundSync = content.backgroundSync,
                         backgroundSupported = state.backgroundSupported,
                         historyLimited = state.historyLimited,
+                        historyNotAllowed = state.historyNotAllowed,
+                        onAllowHistory = onAllowHistory,
                         syncing = refreshing,
                         onSyncNow = onSyncNow,
                         onRebuild = { confirmingRebuild = true },
@@ -147,6 +156,8 @@ fun HealthConnectScreen(
 
                     HealthConnectContent.NoWorkouts -> NoWorkouts(
                         historyLimited = state.historyLimited,
+                        historyNotAllowed = state.historyNotAllowed,
+                        onAllowHistory = onAllowHistory,
                         onCheckAgain = onSyncNow,
                         onOpenGarmin = context.garminConnectIntent()?.let {
                             { context.startActivity(it) }
@@ -275,6 +286,8 @@ private fun Connected(
     backgroundSync: Boolean,
     backgroundSupported: Boolean,
     historyLimited: Boolean,
+    historyNotAllowed: Boolean,
+    onAllowHistory: () -> Unit,
     syncing: Boolean,
     onSyncNow: () -> Unit,
     onRebuild: () -> Unit,
@@ -352,6 +365,7 @@ private fun Connected(
         }
     }
     if (historyLimited) Explanation(stringResource(R.string.health_connect_history_limited))
+    if (historyNotAllowed) HistoryOffer(onAllowHistory)
     ActionButton(
         text = stringResource(R.string.health_connect_sync_now),
         icon = R.drawable.ic_sync,
@@ -363,6 +377,14 @@ private fun Connected(
         modifier = Modifier.fillMaxWidth(),
     ) {
         Text(stringResource(R.string.health_connect_rebuild))
+    }
+}
+
+@Composable
+private fun HistoryOffer(onAllow: () -> Unit) {
+    Explanation(stringResource(R.string.health_connect_history_offer))
+    TextButton(onClick = onAllow, modifier = Modifier.fillMaxWidth()) {
+        Text(stringResource(R.string.health_connect_history_allow))
     }
 }
 
@@ -413,12 +435,15 @@ private fun RebuildDialog(historyLimited: Boolean, onConfirm: () -> Unit, onDism
 @Composable
 private fun NoWorkouts(
     historyLimited: Boolean,
+    historyNotAllowed: Boolean,
+    onAllowHistory: () -> Unit,
     onCheckAgain: () -> Unit,
     onOpenGarmin: (() -> Unit)?,
 ) {
     StatusHeading(icon = R.drawable.ic_warning, text = stringResource(R.string.health_connect_no_workouts_status))
     Explanation(stringResource(R.string.health_connect_no_workouts_explanation))
     if (historyLimited) Explanation(stringResource(R.string.health_connect_history_limited))
+    if (historyNotAllowed) HistoryOffer(onAllowHistory)
     CheckItem(
         number = 1,
         title = stringResource(R.string.health_connect_check_app_title),

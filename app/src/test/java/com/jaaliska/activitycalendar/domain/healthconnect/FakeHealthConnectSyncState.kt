@@ -20,6 +20,12 @@ class FakeHealthConnectSyncState(
 
     override val historyReadWasLimited = MutableStateFlow(false)
 
+    override val historyAsked = MutableStateFlow(false)
+
+    override suspend fun recordHistoryAsked() {
+        historyAsked.value = true
+    }
+
     override val stoppedNoticeClosed = MutableStateFlow(false)
 
     override suspend fun record(changesToken: String, syncedAt: Instant, sawSessions: Boolean) {

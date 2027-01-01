@@ -4,6 +4,7 @@ import com.jaaliska.activitycalendar.domain.ActivityRepository
 import com.jaaliska.activitycalendar.domain.ActivitySourceType
 import com.jaaliska.activitycalendar.domain.healthconnect.HealthConnectSource
 import com.jaaliska.activitycalendar.domain.healthconnect.HealthConnectSyncState
+import com.jaaliska.activitycalendar.domain.healthconnect.isConnected
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -54,8 +55,8 @@ class SyncHealthConnect(
     /**
      * Stores the sessions Health Connect has and drops the ones it no longer has. Within
      * [SyncScope.CHANGES] the first synchronisation reads the whole history, later ones only
-     * what changed since, unless the history was stored with an older type mapping or read before
-     * Health Connect could share more than 30 days. A call made
+     * what changed since, unless the history was stored with an older type mapping, or was read
+     * without the history permission that has been granted since. A call made
      * while another synchronisation runs waits for it instead of reading in parallel, and its
      * counts include what that one added and removed.
      */
@@ -79,7 +80,7 @@ class SyncHealthConnect(
     private suspend fun run(scope: SyncScope): SyncResult =
         runCatching {
             when {
-                !source.hasRequiredPermissions() -> SyncResult.NotConnected
+                !source.isConnected(syncState) -> SyncResult.NotConnected
                 scope == SyncScope.WHOLE_HISTORY -> rebuild()
                 else -> syncChanges()
             }
@@ -91,7 +92,7 @@ class SyncHealthConnect(
     private suspend fun syncChanges(): SyncResult.Synced {
         val token = syncState.changesToken.first()
         val mappingIsStale = syncState.typeMappingVersion.first() < source.typeMappingVersion
-        val historyOpened = syncState.historyReadWasLimited.first() && source.supportsHistory()
+        val historyOpened = syncState.historyReadWasLimited.first() && source.hasHistoryPermission()
         val readAgain = token == null || mappingIsStale || historyOpened
         val added = if (readAgain) fullSync() else incrementalSync(token)
         val to = LocalDateTime.now(clock)
@@ -101,8 +102,8 @@ class SyncHealthConnect(
     private suspend fun rebuild(): SyncResult.Synced {
         val to = LocalDateTime.now(clock)
         val added = fullSync()
-        // Without the history permission, older sessions are unreadable rather than deleted.
-        val from = if (source.supportsHistory()) HISTORY_START else to.minusDays(MIRROR_WINDOW_DAYS)
+        val from =
+            if (source.hasHistoryPermission()) HISTORY_START else to.minusDays(MIRROR_WINDOW_DAYS)
         return SyncResult.Synced(added, mirror(from, to))
     }
 
@@ -113,7 +114,7 @@ class SyncHealthConnect(
         val added = repository.save(activities)
         syncState.record(token, Instant.now(clock), sawSessions = activities.isNotEmpty())
         syncState.recordTypeMappingVersion(source.typeMappingVersion)
-        syncState.recordHistoryReadLimited(!source.supportsHistory())
+        syncState.recordHistoryReadLimited(!source.hasHistoryPermission())
         return added
     }
 

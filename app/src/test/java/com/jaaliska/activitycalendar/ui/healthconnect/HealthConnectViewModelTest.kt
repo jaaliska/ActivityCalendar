@@ -101,6 +101,20 @@ class HealthConnectViewModelTest {
         }
 
     @Test
+    fun `a connection made without history stays and offers it until it is granted`() =
+        runTest(dispatcher) {
+            syncState.recordHistoryReadLimited(true)
+            source.historyPermissionGranted = false
+            val viewModel = viewModel()
+
+            val content = viewModel.afterFirstRead()
+
+            assertFalse(content is HealthConnectContent.NotConnected)
+            assertTrue(viewModel.state.value.historyNotAllowed)
+            assertTrue(viewModel.state.value.canAskHistory)
+        }
+
+    @Test
     fun `without every permission the screen asks to connect`() = runTest(dispatcher) {
         source.requiredPermissionsGranted = false
 

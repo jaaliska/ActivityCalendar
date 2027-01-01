@@ -171,13 +171,24 @@ class SyncHealthConnectTest {
         syncHealthConnect()
 
         source.historySupported = true
+        source.historyPermissionGranted = false
+        assertEquals(SyncResult.Synced(added = 0), syncHealthConnect())
+
+        source.historyPermissionGranted = true
         source.sessions = source.sessions + healthConnectActivity("2026-03-11T07:30:00")
         val result = syncHealthConnect()
         syncHealthConnect()
 
         assertEquals(SyncResult.Synced(added = 1), result)
         assertEquals(2, source.fullReads)
-        assertEquals(1, source.changeReads)
+        assertEquals(2, source.changeReads)
+    }
+
+    @Test
+    fun `history refused where it can be read from the start keeps the app unconnected`() = runTest {
+        source.historyPermissionGranted = false
+
+        assertEquals(SyncResult.NotConnected, syncHealthConnect())
     }
 
     @Test
@@ -189,6 +200,7 @@ class SyncHealthConnectTest {
         syncHealthConnect()
 
         source.historySupported = false
+        syncState.recordHistoryReadLimited(true)
         source.sessions = listOf(healthConnectActivity("2026-08-13T07:15:00"))
         val result = syncHealthConnect(SyncScope.WHOLE_HISTORY)
 

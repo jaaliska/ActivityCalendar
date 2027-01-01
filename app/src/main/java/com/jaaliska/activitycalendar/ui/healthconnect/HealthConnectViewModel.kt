@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.jaaliska.activitycalendar.domain.healthconnect.HealthConnectAvailability
 import com.jaaliska.activitycalendar.domain.healthconnect.HealthConnectSource
 import com.jaaliska.activitycalendar.domain.healthconnect.HealthConnectSyncState
+import com.jaaliska.activitycalendar.domain.healthconnect.isConnected
 import com.jaaliska.activitycalendar.domain.usecase.SyncHealthConnect
 import com.jaaliska.activitycalendar.domain.usecase.SyncScope
 import com.jaaliska.activitycalendar.domain.usecase.SyncResult
@@ -43,7 +44,20 @@ class HealthConnectViewModel(
         viewModelScope.launch {
             if (busy()) return@launch
             val refreshed = currentContent()
-            if (!busy()) _state.update { it.copy(content = refreshed).withFeatures() }
+            val historyNotAllowed = historyNotAllowed()
+            val canAskHistory = !syncState.historyAsked.first()
+            if (busy()) return@launch
+            _state.update {
+                it.copy(
+                    content = refreshed,
+                    historyNotAllowed = historyNotAllowed,
+                    canAskHistory = canAskHistory,
+                ).withFeatures()
+            }
+            // History granted in Health Connect settings is read as soon as the screen is back.
+            val historyOpened =
+                source.hasHistoryPermission() && syncState.historyReadWasLimited.first()
+            if (historyOpened && source.isConnected(syncState)) sync()
         }
     }
 
@@ -77,7 +91,10 @@ class HealthConnectViewModel(
             }
         }
         viewModelScope.launch {
-            if (afterPermissionDialog) syncState.recordPermissionsAsked()
+            if (afterPermissionDialog) {
+                syncState.recordPermissionsAsked()
+                if (source.supportsHistory()) syncState.recordHistoryAsked()
+            }
             val result = syncHealthConnect(scope)
             val content = when (result) {
                 is SyncResult.Synced -> connectedContent()
@@ -87,9 +104,13 @@ class HealthConnectViewModel(
                     lastSync = syncState.lastSync.first(),
                 )
             }
+            val historyNotAllowed = historyNotAllowed()
+            val canAskHistory = !syncState.historyAsked.first()
             _state.update {
                 it.copy(
                     content = content,
+                    historyNotAllowed = historyNotAllowed,
+                    canAskHistory = canAskHistory,
                     refreshing = false,
                     syncOutcome = if (!afterPermissionDialog && result is SyncResult.Synced) {
                         SyncOutcome(result.added, result.removed)
@@ -109,6 +130,9 @@ class HealthConnectViewModel(
     private fun busy(): Boolean =
         _state.value.content == HealthConnectContent.Syncing || _state.value.refreshing
 
+    private suspend fun historyNotAllowed(): Boolean =
+        source.supportsHistory() && !source.hasHistoryPermission() && source.isConnected(syncState)
+
     private fun HealthConnectUiState.withFeatures(): HealthConnectUiState {
         if (source.availability() != HealthConnectAvailability.AVAILABLE) return this
         return copy(
@@ -119,7 +143,7 @@ class HealthConnectViewModel(
 
     private suspend fun currentContent(): HealthConnectContent = when {
         source.availability() != HealthConnectAvailability.AVAILABLE -> availabilityContent()
-        !source.hasRequiredPermissions() -> notConnectedContent()
+        !source.isConnected(syncState) -> notConnectedContent()
         else -> connectedContent()
     }
 

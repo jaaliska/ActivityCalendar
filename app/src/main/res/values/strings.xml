@@ -444,6 +444,8 @@
     <string name="health_connect_permissions_in_settings">Android shows that dialog only once. Grant the missing permissions in Health Connect settings. Background reading is optional.</string>
     <string name="health_connect_permissions_in_settings_foreground">Android shows that dialog only once. Grant the missing permissions in Health Connect settings.</string>
     <string name="health_connect_history_limited">Your version of Health Connect only shares workouts from the last 30 days before you connect. Older ones can be added from a CSV file.</string>
+    <string name="health_connect_history_offer">Health Connect can now share workouts older than 30 days. Allow it to add them to your calendar.</string>
+    <string name="health_connect_history_allow">Allow older workouts</string>
     <string name="health_connect_open_settings">Open Health Connect settings</string>
 
     <string name="health_connect_unavailable_status">Not available on this phone</string>

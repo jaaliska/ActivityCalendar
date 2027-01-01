@@ -27,16 +27,15 @@ class PlatformHealthConnectSource(
 
     override val sourceType: ActivitySourceType = ActivitySourceType.HEALTH_CONNECT
 
-    private val requiredPermissions: Set<String>
-        get() = buildSet {
-            add(HealthPermission.getReadPermission(ExerciseSessionRecord::class))
-            add(HealthPermission.getReadPermission(DistanceRecord::class))
-            if (supportsHistory()) add(HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY)
-        }
+    private val requiredPermissions: Set<String> = setOf(
+        HealthPermission.getReadPermission(ExerciseSessionRecord::class),
+        HealthPermission.getReadPermission(DistanceRecord::class),
+    )
 
     override val permissions: Set<String>
         get() = buildSet {
             addAll(requiredPermissions)
+            if (supportsHistory()) add(HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY)
             if (supportsBackgroundReading()) {
                 add(HealthPermission.PERMISSION_READ_HEALTH_DATA_IN_BACKGROUND)
             }
@@ -68,6 +67,9 @@ class PlatformHealthConnectSource(
 
     override suspend fun hasRequiredPermissions(): Boolean =
         granted().containsAll(requiredPermissions)
+
+    override suspend fun hasHistoryPermission(): Boolean =
+        HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY in granted()
 
     override suspend fun canReadInBackground(): Boolean =
         HealthPermission.PERMISSION_READ_HEALTH_DATA_IN_BACKGROUND in granted()

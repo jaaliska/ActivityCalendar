@@ -41,6 +41,12 @@ interface HealthConnectSyncState {
     /** Remembers whether a full read of the history could not reach past 30 days. */
     suspend fun recordHistoryReadLimited(limited: Boolean)
 
+    /** Whether the permission dialog that has been shown included history. */
+    val historyAsked: Flow<Boolean>
+
+    /** Remembers that the permission dialog has asked for history. */
+    suspend fun recordHistoryAsked()
+
     /** Remembers that the user has closed the "sync stopped" banner. */
     suspend fun recordStoppedNoticeClosed()
 

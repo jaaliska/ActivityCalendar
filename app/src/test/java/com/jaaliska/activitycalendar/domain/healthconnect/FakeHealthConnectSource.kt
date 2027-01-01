@@ -14,6 +14,7 @@ class FakeHealthConnectSource(
     var availability: HealthConnectAvailability = HealthConnectAvailability.AVAILABLE,
     var historySupported: Boolean = true,
     var backgroundSupported: Boolean = true,
+    var historyPermissionGranted: Boolean = true,
 ) : HealthConnectSource {
 
     override val sourceType: ActivitySourceType = ActivitySourceType.HEALTH_CONNECT
@@ -63,6 +64,9 @@ class FakeHealthConnectSource(
     override suspend fun hasRequiredPermissions(): Boolean =
         permissionFailure?.let { throw it }
             ?: (requiredPermissionsGranted && availability == HealthConnectAvailability.AVAILABLE)
+
+    override suspend fun hasHistoryPermission(): Boolean =
+        historyPermissionGranted && supportsHistory()
 
     override suspend fun canReadInBackground(): Boolean =
         backgroundPermissionGranted && availability == HealthConnectAvailability.AVAILABLE
