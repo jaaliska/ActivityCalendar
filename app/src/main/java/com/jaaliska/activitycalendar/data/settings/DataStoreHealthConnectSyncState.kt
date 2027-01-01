@@ -30,6 +30,11 @@ class DataStoreHealthConnectSyncState(
         preferences[TYPE_MAPPING_VERSION] ?: FIRST_TYPE_MAPPING_VERSION
     }
 
+    override val historyReadWasLimited: Flow<Boolean> =
+        dataStore.data.map { it[HISTORY_READ_LIMITED] == true }
+
+    override val historyAsked: Flow<Boolean> = dataStore.data.map { it[HISTORY_ASKED] == true }
+
     override val stoppedNoticeClosed: Flow<Boolean> =
         dataStore.data.map { it[STOPPED_NOTICE_CLOSED] == true }
 
@@ -46,6 +51,14 @@ class DataStoreHealthConnectSyncState(
         dataStore.edit { preferences -> preferences[TYPE_MAPPING_VERSION] = version }
     }
 
+    override suspend fun recordHistoryReadLimited(limited: Boolean) {
+        dataStore.edit { preferences -> preferences[HISTORY_READ_LIMITED] = limited }
+    }
+
+    override suspend fun recordHistoryAsked() {
+        dataStore.edit { preferences -> preferences[HISTORY_ASKED] = true }
+    }
+
     override suspend fun recordStoppedNoticeClosed() {
         dataStore.edit { preferences -> preferences[STOPPED_NOTICE_CLOSED] = true }
     }
@@ -60,6 +73,8 @@ class DataStoreHealthConnectSyncState(
         val SEEN_ANY_SESSION = booleanPreferencesKey("health_connect_seen_any_session")
         val PERMISSIONS_ASKED = booleanPreferencesKey("health_connect_permissions_asked")
         val STOPPED_NOTICE_CLOSED = booleanPreferencesKey("health_connect_stopped_notice_closed")
+        val HISTORY_ASKED = booleanPreferencesKey("health_connect_history_asked")
+        val HISTORY_READ_LIMITED = booleanPreferencesKey("health_connect_history_read_limited")
         val TYPE_MAPPING_VERSION = intPreferencesKey("health_connect_type_mapping_version")
 
         /** The mapping every install had before the version was stored. */

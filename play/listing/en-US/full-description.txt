@@ -12,7 +12,7 @@ WHAT YOU SEE
 • A dark theme that follows your phone, and four color schemes to choose from.
 
 WHERE THE WORKOUTS COME FROM
-• Health Connect. The app reads the workouts saved in Health Connect on your phone, in the background and whenever you open it. It is built and tested with Garmin Connect. Other watches and apps that save workouts to Health Connect should show up too, but they haven't been tested yet.
+• Health Connect. The app reads the workouts saved in Health Connect on your phone, in the background and whenever you open it. Older versions of Health Connect allow neither background reading nor workouts older than 30 days. It is built and tested with Garmin Connect. Other watches and apps that save workouts to Health Connect should show up too, but they haven't been tested yet.
 • A CSV file from the Garmin Connect website. Health Connect only receives workouts from the day you connect it, so your older history comes from a one-time export. The app shows how to make one.
 • Demo data. No watch or export yet? Load sample workouts, look around, and remove them in one go.
 

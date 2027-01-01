@@ -165,6 +165,50 @@ class SyncHealthConnectTest {
     }
 
     @Test
+    fun `a history that opens up after a limited read is read again in full once`() = runTest {
+        source.historySupported = false
+        source.sessions = listOf(healthConnectActivity("2026-08-12T19:00:00"))
+        syncHealthConnect()
+
+        source.historySupported = true
+        source.historyPermissionGranted = false
+        assertEquals(SyncResult.Synced(added = 0), syncHealthConnect())
+
+        source.historyPermissionGranted = true
+        source.sessions = source.sessions + healthConnectActivity("2026-03-11T07:30:00")
+        val result = syncHealthConnect()
+        syncHealthConnect()
+
+        assertEquals(SyncResult.Synced(added = 1), result)
+        assertEquals(2, source.fullReads)
+        assertEquals(2, source.changeReads)
+    }
+
+    @Test
+    fun `history refused where it can be read from the start keeps the app unconnected`() = runTest {
+        source.historyPermissionGranted = false
+
+        assertEquals(SyncResult.NotConnected, syncHealthConnect())
+    }
+
+    @Test
+    fun `a rebuild without history keeps the workouts it cannot read`() = runTest {
+        source.sessions = listOf(
+            healthConnectActivity("2026-03-11T07:30:00"),
+            healthConnectActivity("2026-08-12T19:00:00"),
+        )
+        syncHealthConnect()
+
+        source.historySupported = false
+        syncState.recordHistoryReadLimited(true)
+        source.sessions = listOf(healthConnectActivity("2026-08-13T07:15:00"))
+        val result = syncHealthConnect(SyncScope.WHOLE_HISTORY)
+
+        assertEquals(SyncResult.Synced(added = 1, removed = 1), result)
+        assertEquals(1, storedIn(YearMonth.of(2026, 3)))
+    }
+
+    @Test
     fun `a failed sync leaves the time of the last successful one alone`() = runTest {
         source.sessions = listOf(healthConnectActivity("2026-08-12T19:00:00"))
         syncHealthConnect()

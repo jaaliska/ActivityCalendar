@@ -18,6 +18,9 @@ interface HealthConnectSyncState {
     /** Version of the type mapping the stored history was last read in full with. */
     val typeMappingVersion: Flow<Int>
 
+    /** Whether the last full read of the history could not reach past 30 days. */
+    val historyReadWasLimited: Flow<Boolean>
+
     /** Whether the system permission dialog has already been shown for this install. */
     val permissionsAsked: Flow<Boolean>
 
@@ -34,6 +37,15 @@ interface HealthConnectSyncState {
 
     /** Remembers the type mapping version a full read of the history has just used. */
     suspend fun recordTypeMappingVersion(version: Int)
+
+    /** Remembers whether a full read of the history could not reach past 30 days. */
+    suspend fun recordHistoryReadLimited(limited: Boolean)
+
+    /** Whether the permission dialog that has been shown included history. */
+    val historyAsked: Flow<Boolean>
+
+    /** Remembers that the permission dialog has asked for history. */
+    suspend fun recordHistoryAsked()
 
     /** Remembers that the user has closed the "sync stopped" banner. */
     suspend fun recordStoppedNoticeClosed()

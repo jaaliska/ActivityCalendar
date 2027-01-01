@@ -57,6 +57,8 @@ Distance is shown next to each workout in the day view and summed per sport in t
 
 **Read health data history** (`READ_HEALTH_DATA_HISTORY`)
 
+Запрашивается только там, где Health Connect его поддерживает; декларация не меняется.
+
 ```
 The app's purpose is to let the user page back through their workout history to any month of any year. Without this permission it could show only the last 30 days, which defeats the purpose of the calendar. With it, the app reads only older exercise sessions and their distance. No other data types are read.
 ```
